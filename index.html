@@ -43,7 +43,7 @@
     .brand-name { font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
     .navlinks { display: flex; align-items: center; gap: 28px; font-size: 13px; font-weight: 700; }
     .navlinks a { color: var(--muted); }
-    .navlinks a:hover { color: var(--white); }
+    .navlinks a:hover, .navlinks a[aria-current="page"] { color: var(--white); }
     .nav-cta {
       padding: 12px 18px;
       border: 1px solid var(--blue);
@@ -183,14 +183,14 @@
 <body>
   <div class="shell">
     <nav aria-label="Main navigation">
-      <a class="brand" href="#top" aria-label="MetLabs home">
+      <a class="brand" href="index.html" aria-label="MetLabs home">
         <img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="MetLabs logo" />
         <span class="brand-name">METLABS</span>
       </a>
       <div class="navlinks">
-        <a href="#forecast">Forecast</a>
-        <a href="#analytics">Analytics</a>
-        <a href="#about">About</a>
+        <a href="forecast.html" aria-current="page">Forecast</a>
+        <a href="index.html#analytics">Analytics</a>
+        <a href="index.html#about">About</a>
         <a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a>
       </div>
     </nav>
@@ -236,7 +236,7 @@
     </main>
 
     <footer>
-      <a class="brand" href="#top">
+      <a class="brand" href="index.html">
         <img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" />
         <span class="brand-name">METLABS</span>
       </a>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="MetLabs forecast dashboard — atmospheric forecasts and conditions." />
+  <title>Forecast | MetLabs</title>
+  <style>
+    :root {
+      --navy: #071b38;
+      --navy-deep: #02091a;
+      --blue: #1688ff;
+      --blue-bright: #2395ff;
+      --white: #f7f9fc;
+      --muted: #9db2ca;
+      --line: rgba(35, 149, 255, .28);
+      --panel: rgba(7, 27, 56, .72);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 82% 16%, rgba(22, 136, 255, .13), transparent 25rem),
+        linear-gradient(145deg, var(--navy-deep), var(--navy));
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .shell { max-width: 1440px; min-height: 100vh; margin: auto; }
+    nav {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px 38px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 48px; width: 48px; object-fit: contain; }
+    .brand-name { font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
+    .navlinks { display: flex; align-items: center; gap: 28px; font-size: 13px; font-weight: 700; }
+    .navlinks a { color: var(--muted); }
+    .navlinks a:hover, .navlinks a[aria-current="page"] { color: var(--white); }
+    .nav-cta { padding: 12px 18px; border: 1px solid var(--blue); border-radius: 999px; color: var(--white) !important; }
+    main { padding: 74px 38px 90px; }
+    .page-heading { max-width: 760px; margin-bottom: 46px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--blue-bright); font: 12px monospace; letter-spacing: 2px; text-transform: uppercase; }
+    .eyebrow::before { width: 8px; height: 8px; background: var(--blue-bright); border-radius: 50%; content: ""; }
+    h1 { margin: 24px 0 18px; font-size: clamp(52px, 8vw, 96px); line-height: .92; letter-spacing: -.07em; }
+    .page-heading p { max-width: 580px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.6; }
+    .forecast-panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .18);
+    }
+    .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 0; font-size: 18px; }
+    .status { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font: 12px monospace; letter-spacing: 1px; text-transform: uppercase; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-bright); content: ""; }
+    .empty-state { display: grid; justify-items: center; text-align: center; padding: 68px 24px 76px; }
+    .weather-mark { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 50%; color: var(--blue-bright); font-size: 32px; background: rgba(22, 136, 255, .08); }
+    .empty-state h2 { margin: 0 0 12px; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.04em; }
+    .empty-state p { max-width: 480px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .empty-state .primary { display: inline-block; margin-top: 26px; padding: 14px 20px; border-radius: 999px; background: var(--blue); color: var(--white); font-weight: 800; transition: background .2s, transform .2s; }
+    .empty-state .primary:hover { background: var(--blue-bright); transform: translateY(-2px); }
+    .panel-note { padding: 16px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.5; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 38px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .footer-meta { display: flex; align-items: center; gap: 22px; }
+    @media (max-width: 760px) {
+      nav { padding: 18px 22px; gap: 12px; }
+      .brand img { height: 40px; width: 40px; }
+      .navlinks { gap: 14px; font-size: 12px; }
+      .navlinks a[href="index.html#about"] { display: none; }
+      .nav-cta { padding: 10px 12px; }
+      main { padding: 58px 22px 68px; }
+      .page-heading { margin-bottom: 32px; }
+      .panel-top { align-items: flex-start; flex-direction: column; padding: 20px; }
+      .empty-state { padding: 52px 20px 58px; }
+      .panel-note { padding: 15px 20px; }
+      footer { padding: 22px; }
+    }
+    @media (max-width: 420px) {
+      .brand-name { display: none; }
+      .navlinks { gap: 10px; font-size: 11px; }
+      .nav-cta { padding: 9px 10px; }
+      .page-heading p { font-size: 16px; }
+      footer { flex-direction: column; align-items: flex-start; }
+      .footer-meta { flex-wrap: wrap; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="MetLabs home">
+        <img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="MetLabs logo" />
+        <span class="brand-name">METLABS</span>
+      </a>
+      <div class="navlinks">
+        <a href="forecast.html" aria-current="page">Forecast</a>
+        <a href="index.html#analytics">Analytics</a>
+        <a href="index.html#about">About</a>
+        <a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a>
+      </div>
+    </nav>
+
+    <main>
+      <header class="page-heading">
+        <div class="eyebrow">MetLabs · Forecast desk</div>
+        <h1>Know what’s<br />moving overhead.</h1>
+        <p>Weather forecasts and atmospheric conditions, presented with clarity. Choose a location to get started once forecast data is connected.</p>
+      </header>
+
+      <section class="forecast-panel" aria-labelledby="forecast-panel-title">
+        <div class="panel-top">
+          <h2 class="panel-title" id="forecast-panel-title">Forecast overview</h2>
+          <span class="status">Data source not connected</span>
+        </div>
+        <div class="empty-state">
+          <div class="weather-mark" aria-hidden="true">☁</div>
+          <h2>Forecast data is coming soon.</h2>
+          <p>This page is ready for live weather data. A forecast provider and location need to be configured before current conditions or predictions can be displayed.</p>
+          <a class="primary" href="mailto:hello@metlab.us?subject=MetLabs%20forecast%20data">Ask about forecast services <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="panel-note">Forecasts will be identified with their location, provider, and last-updated time when data is available.</div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand" href="index.html" aria-label="MetLabs home">
+        <img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" />
+        <span class="brand-name">METLABS</span>
+      </a>
+      <div class="footer-meta">
+        <span>© 2026 MetLabs. Read the sky. Lead ahead.</span>
+        <span>Website version 1.0.0</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
