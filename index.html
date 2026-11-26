@@ -99,27 +99,19 @@
 
     .hero-art {
       position: relative;
-      display: grid;
-      place-items: center;
       min-height: 650px;
       overflow: hidden;
       border-left: 1px solid var(--line);
-      background:
-        linear-gradient(rgba(35,149,255,.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(35,149,255,.06) 1px, transparent 1px);
-      background-size: 38px 38px;
+      background: url("Backround.png") center / cover no-repeat;
     }
-    .hero-art img {
-      width: min(540px, 86%);
-      aspect-ratio: 1;
-      filter: drop-shadow(0 24px 45px rgba(0, 0, 0, .42));
-      object-fit: contain;
-    }
+    .hero-art img { display: none; }
     .art-label {
       position: absolute;
       right: 28px;
       bottom: 24px;
-      color: var(--muted);
+      color: var(--white);
+      background: rgba(2, 9, 26, .72);
+      padding: 8px 10px;
       font-family: monospace;
       font-size: 12px;
       letter-spacing: 1px;
@@ -147,7 +139,6 @@
       h1 { font-size: clamp(64px, 16vw, 112px); }
       .hero-bottom { align-items: start; flex-direction: column; }
       .hero-art { min-height: 430px; border-left: 0; border-top: 1px solid var(--line); }
-      .hero-art img { width: min(390px, 82%); }
       .about { grid-template-columns: 1fr; gap: 28px; padding: 64px 22px; }
       footer { padding: 22px; }
     }
@@ -185,8 +176,8 @@
             <a class="primary" href="mailto:hello@metlab.us">Start a conversation <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div class="hero-art" aria-label="MetLabs logo">
-          <img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="MetLabs storm cloud logo" />
+        <div class="hero-art" aria-label="MetLabs atmospheric background">
+          <img src="Backround.png" alt="Atmospheric storm background" />
           <div class="art-label">Weather intelligence — 001</div>
         </div>
       </section>
