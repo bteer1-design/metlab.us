@@ -41,7 +41,7 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img { height: 48px; width: 48px; object-fit: contain; }
     .brand-name { font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
-    .navlinks { display: flex; align-items: center; gap: 34px; font-size: 13px; font-weight: 700; }
+    .navlinks { display: flex; align-items: center; gap: 28px; font-size: 13px; font-weight: 700; }
     .navlinks a { color: var(--muted); }
     .navlinks a:hover { color: var(--white); }
     .nav-cta {
@@ -133,29 +133,50 @@
       padding: 90px 38px;
       border-bottom: 1px solid var(--line);
     }
-    .about h2 { max-width: 600px; margin: 0; font-size: clamp(38px, 5vw, 70px); line-height: .95; letter-spacing: -.06em; }
-    .about p { max-width: 480px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.6; }
+    .about h2, .feature h2 { max-width: 600px; margin: 0; font-size: clamp(38px, 5vw, 70px); line-height: .95; letter-spacing: -.06em; }
+    .about p, .feature p { max-width: 480px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.6; }
+    .feature {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 48px;
+      min-height: 280px;
+      padding: 64px 38px;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 24px;
+    }
+    .feature-copy { display: grid; gap: 18px; }
+    .feature-tag {
+      color: var(--blue-bright);
+      font: 12px monospace;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
     footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 26px 38px; color: var(--muted); font-size: 13px; }
+    .footer-meta { display: flex; align-items: center; gap: 22px; }
 
     @media (max-width: 760px) {
-      nav { padding: 18px 22px; }
+      nav { padding: 18px 22px; gap: 12px; }
       .brand img { height: 40px; width: 40px; }
-      .navlinks { gap: 16px; }
-      .navlinks a:not(.nav-cta) { display: none; }
+      .navlinks { gap: 14px; font-size: 12px; }
+      .navlinks a[href="#about"] { display: none; }
+      .nav-cta { padding: 10px 12px; }
       .hero { grid-template-columns: 1fr; }
       .hero-copy { min-height: 520px; padding: 56px 22px 34px; }
       h1 { font-size: clamp(64px, 16vw, 112px); }
       .hero-bottom { align-items: start; flex-direction: column; }
       .hero-art { min-height: 430px; border-left: 0; border-top: 1px solid var(--line); }
-      .about { grid-template-columns: 1fr; gap: 28px; padding: 64px 22px; }
+      .about, .feature { grid-template-columns: 1fr; gap: 28px; padding: 64px 22px; }
       footer { padding: 22px; }
     }
     @media (max-width: 420px) {
       .brand-name { display: none; }
-      .nav-cta { padding: 10px 13px; }
+      .navlinks { gap: 10px; font-size: 11px; }
+      .nav-cta { padding: 9px 10px; }
       .hero-copy { min-height: 480px; }
       .intro { font-size: 16px; }
       footer { flex-direction: column; align-items: flex-start; }
+      .footer-meta { flex-wrap: wrap; gap: 12px; }
     }
   </style>
 </head>
@@ -167,6 +188,8 @@
         <span class="brand-name">METLABS</span>
       </a>
       <div class="navlinks">
+        <a href="#forecast">Forecast</a>
+        <a href="#analytics">Analytics</a>
         <a href="#about">About</a>
         <a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a>
       </div>
@@ -190,6 +213,22 @@
         </div>
       </section>
 
+      <section class="feature" id="forecast" aria-labelledby="forecast-title">
+        <div class="feature-copy">
+          <span class="feature-tag">01 / Forecast</span>
+          <h2 id="forecast-title">See what’s ahead.</h2>
+        </div>
+        <p>Forecast tools and local weather data will appear here as they become available. Get in touch to discuss forecast services for your team.</p>
+      </section>
+
+      <section class="feature" id="analytics" aria-labelledby="analytics-title">
+        <div class="feature-copy">
+          <span class="feature-tag">02 / Analytics</span>
+          <h2 id="analytics-title">Turn conditions into insight.</h2>
+        </div>
+        <p>Atmospheric analytics and decision-support insights will be presented here. Contact us to learn about data analysis and custom tools.</p>
+      </section>
+
       <section class="about" id="about">
         <h2>Forecast with clarity.</h2>
         <p>We combine atmospheric science, precision engineering, and modern technology to help teams understand complex conditions and act with confidence.</p>
@@ -201,7 +240,10 @@
         <img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" />
         <span class="brand-name">METLABS</span>
       </a>
-      <span>© 2026 MetLabs. Read the sky. Lead ahead.</span>
+      <div class="footer-meta">
+        <span>© 2026 MetLabs. Read the sky. Lead ahead.</span>
+        <span>Website version 1.0.0</span>
+      </div>
     </footer>
   </div>
 </body>
