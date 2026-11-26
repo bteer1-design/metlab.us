@@ -11,39 +11,29 @@
       --paper: #f2f0e9;
       --acid: #dfff00;
       --orange: #ff5c35;
-      --line: rgba(17,17,15,.16);
+      --line: rgba(17, 17, 15, .16);
     }
 
     * { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
-
     body {
       margin: 0;
       background: var(--paper);
       color: var(--ink);
       font-family: Arial, Helvetica, sans-serif;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .shell {
-      max-width: 1440px;
-      margin: auto;
-    }
+    a { color: inherit; text-decoration: none; }
+    .shell { max-width: 1440px; margin: auto; }
 
     nav {
-      height: 82px;
+      min-height: 82px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 38px;
+      gap: 24px;
+      padding: 18px 38px;
       border-bottom: 1px solid var(--line);
     }
-
     .brand {
       display: flex;
       align-items: center;
@@ -52,41 +42,28 @@
       font-weight: 900;
       letter-spacing: -.8px;
     }
-
     .mark {
+      position: relative;
       width: 29px;
       height: 29px;
+      flex: 0 0 auto;
       background: var(--ink);
       border-radius: 50%;
-      position: relative;
     }
-
     .mark::after {
-      content: "";
       position: absolute;
+      right: -5px;
+      bottom: -3px;
       width: 13px;
       height: 13px;
       border: 3px solid var(--acid);
       border-radius: 50%;
-      right: -5px;
-      bottom: -3px;
+      content: "";
     }
-
-    .navlinks {
-      display: flex;
-      gap: 34px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
+    .navlinks { display: flex; align-items: center; gap: 34px; font-size: 13px; font-weight: 700; }
     .navlinks a { opacity: .68; }
     .navlinks a:hover { opacity: 1; }
-
-    .nav-cta {
-      border: 1px solid var(--ink);
-      border-radius: 999px;
-      padding: 12px 18px;
-    }
+    .nav-cta { padding: 12px 18px; border: 1px solid var(--ink); border-radius: 999px; }
 
     .hero {
       min-height: 650px;
@@ -94,97 +71,149 @@
       grid-template-columns: 58% 42%;
       border-bottom: 1px solid var(--line);
     }
-
     .hero-copy {
-      padding: 76px 38px 48px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      padding: 76px 38px 48px;
     }
-
     .eyebrow {
-      font-family: monospace;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      font-size: 12px;
       display: flex;
       align-items: center;
       gap: 10px;
+      font-family: monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
     }
-
-    .eyebrow::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      background: var(--orange);
-      border-radius: 50%;
-    }
-
+    .eyebrow::before { width: 8px; height: 8px; background: var(--orange); border-radius: 50%; content: ""; }
     h1 {
+      max-width: 900px;
       margin: 28px 0 24px;
       font-size: clamp(74px, 8.3vw, 128px);
       line-height: .82;
-      letter-spacing: -9px;
-      max-width: 900px;
+      letter-spacing: -.075em;
     }
-
-    h1 em {
-      font-family: Georgia, serif;
-      font-weight: 400;
-    }
-
-    .hero-bottom {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .intro {
-      max-width: 430px;
-      font-size: 18px;
-      line-height: 1.45;
-    }
-
+    h1 em { font-family: Georgia, serif; font-weight: 400; }
+    .hero-bottom { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+    .intro { max-width: 430px; font-size: 18px; line-height: 1.45; }
     .primary {
+      display: inline-block;
+      padding: 17px 23px;
       background: var(--ink);
       color: white;
       border: 0;
       border-radius: 999px;
-      padding: 17px 23px;
       font-weight: 800;
-      cursor: pointer;
       white-space: nowrap;
       transition: transform .2s;
     }
-
     .primary:hover { transform: translateY(-3px); }
-
     .hero-art {
-      background: var(--acid);
       position: relative;
-      overflow: hidden;
-      border-left: 1px solid var(--line);
       min-height: 650px;
+      overflow: hidden;
+      background: var(--acid);
+      border-left: 1px solid var(--line);
     }
-
     .orb {
       position: absolute;
-      width: 430px;
-      height: 430px;
+      top: 46%;
+      left: 50%;
+      width: min(430px, 78vw);
+      aspect-ratio: 1;
       border: 48px solid var(--ink);
       border-radius: 50%;
-      left: 50%;
-      top: 46%;
       transform: translate(-50%, -50%);
     }
-
-    .orb::before,
-    .orb::after {
-      content: "";
+    .orb::before, .orb::after {
       position: absolute;
+      border: 2px solid var(--ink);
       border-radius: 50%;
+      content: "";
+    }
+    .orb::before { inset: 20%; }
+    .orb::after { inset: 40%; background: var(--orange); }
+    .art-label {
+      position: absolute;
+      right: 28px;
+      bottom: 24px;
+      font-family: monospace;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
-    .*
-
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      padding: 90px 38px;
+      border-bottom: 1px solid var(--line);
+    }
+    .about h2 { max-width: 600px; margin: 0; font-size: clamp(38px, 5vw, 70px); line-height: .95; letter-spacing: -.06em; }
+    .about p { max-width: 480px; margin: 0; font-size: 18px; line-height: 1.6; }
+    footer { display: flex; justify-content: space-between; gap: 20px; padding: 26px 38px; font-size: 13px; }
+
+    @media (max-width: 760px) {
+      nav { padding: 18px 22px; }
+      .navlinks { gap: 16px; }
+      .navlinks a:not(.nav-cta) { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { min-height: 520px; padding: 56px 22px 34px; }
+      h1 { font-size: clamp(68px, 16vw, 112px); letter-spacing: -.075em; }
+      .hero-bottom { align-items: start; flex-direction: column; }
+      .hero-art { min-height: 430px; border-left: 0; border-top: 1px solid var(--line); }
+      .orb { width: min(340px, 78vw); border-width: 38px; }
+      .about { grid-template-columns: 1fr; gap: 28px; padding: 64px 22px; }
+      footer { padding: 22px; }
+    }
+    @media (max-width: 420px) {
+      .nav-cta { padding: 10px 13px; }
+      .hero-copy { min-height: 480px; }
+      .intro { font-size: 16px; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="MetLab home"><span class="mark" aria-hidden="true"></span>METLAB</a>
+      <div class="navlinks">
+        <a href="#about">About</a>
+        <a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a>
+      </div>
+    </nav>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div>
+            <div class="eyebrow">Tools for what's next</div>
+            <h1 id="hero-title">Build<br /><em>Beyond.</em></h1>
+          </div>
+          <div class="hero-bottom">
+            <p class="intro">MetLab creates precision tools and experimental systems for teams ready to make their next big idea real.</p>
+            <a class="primary" href="mailto:hello@metlab.us">Start a conversation <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Abstract MetLab graphic">
+          <div class="orb" aria-hidden="true"></div>
+          <div class="art-label">Ideas into instruments — 001</div>
+        </div>
+      </section>
+
+      <section class="about" id="about">
+        <h2>Make room for the unexpected.</h2>
+        <p>We bring curiosity, craft, and technical rigor together to help modern teams explore new possibilities. Have a challenge in mind? <a href="mailto:hello@metlab.us"><strong>Let's talk ↗</strong></a></p>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>METLAB</a>
+      <span>© 2026 MetLab. Build beyond.</span>
+    </footer>
+  </div>
+</body>
+</html>
