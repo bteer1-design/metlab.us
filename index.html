@@ -104,9 +104,17 @@
       border-left: 1px solid var(--line);
       background: url("backround.png") center / cover no-repeat;
     }
-    .hero-art img { display: none; }
+    .hero-art img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
     .art-label {
       position: absolute;
+      z-index: 1;
       right: 28px;
       bottom: 24px;
       color: var(--white);
@@ -177,7 +185,7 @@
           </div>
         </div>
         <div class="hero-art" aria-label="MetLabs atmospheric background">
-          <img src="Backround.png" alt="Atmospheric storm background" />
+          <img src="backround.png" alt="Atmospheric storm background" />
           <div class="art-label">Weather intelligence — 001</div>
         </div>
       </section>
