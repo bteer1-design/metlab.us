@@ -28,15 +28,7 @@
     }
     a { color: inherit; text-decoration: none; }
     .shell { max-width: 1440px; min-height: 100vh; margin: auto; }
-    nav {
-      min-height: 82px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      padding: 18px 38px;
-      border-bottom: 1px solid var(--line);
-    }
+    nav { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 38px; border-bottom: 1px solid var(--line); }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img { height: 48px; width: 48px; object-fit: contain; }
     .brand-name { font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
@@ -81,7 +73,7 @@
     .empty-state h2 { margin: 0 0 12px; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.04em; }
     .empty-state p { max-width: 520px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
     .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-    .button { display: inline-block; padding: 14px 20px; border: 1px solid var(--blue); border-radius: 999px; background: var(--blue); color: var(--white); font: inherit; font-weight: 800; cursor: pointer; transition: background .2s, transform .2s; }
+    .button { display: inline-block; padding: 14px 20px; border: 1px solid var(--blue); border-radius: 999px; background: var(--blue); color: var(--white); font: inherit; font-weight: 800; cursor: pointer; transition: .18s ease; }
     .button:hover { background: var(--blue-bright); transform: translateY(-2px); }
     .button.secondary { background: transparent; }
     .button.secondary:hover { background: rgba(35, 149, 255, .12); }
@@ -216,7 +208,7 @@
       if ([51, 53, 55, 56, 57].includes(code)) return ['Drizzle', '🌦️'];
       if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return ['Rain', '🌧️'];
       if ([71, 73, 75, 77, 85, 86].includes(code)) return ['Snow', '🌨️'];
-      if ([ d = 95, 96, 99 ].includes(code)) return ['Thunderstorm', '⛈️'];
+      if ([95, 96, 99].includes(code)) return ['Thunderstorm', '⛈️'];
       return ['Conditions unavailable', '☁️'];
     }
 
@@ -231,6 +223,7 @@
       messageTitle.textContent = title;
       message.textContent = text;
       locateButton.hidden = false;
+      locateButton.textContent = 'Use my current location';
       retryButton.hidden = false;
       setStatus('Unable to load', 'error');
     }
@@ -285,9 +278,11 @@
           title = 'Location permission is needed';
           text = 'Allow location access in your browser settings, then try again. Your location is not stored by this page.';
         } else if (error.code === 2) {
-          text = 'Your location could not be determined. Check that location services are enabled, then try again.';
+          title = 'Location could not be determined';
+          text = 'Check that location services are enabled, then try again.';
         } else if (error.code === 3) {
-          text = 'The location request took too long. Check your connection and try again.';
+          title = 'Location request timed out';
+          text = 'Check your connection and location settings, then try again.';
         }
         showError(title, text);
       }
@@ -327,13 +322,14 @@
       locateButton.hidden = false;
       locateButton.textContent = 'Refresh my forecast';
       setStatus('Updated', 'ready');
-      updatedNote.textContent = `Updated ${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: data.timezone }).format(new Date())} · Fahrenheit · Data: Open-Meteo · Refreshes every 30 minutes`;
+      updatedNote.textContent = `Updated ${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: data.timezone }).format(new Date())} · Fahrenheit · Data: Open-Meteo`;
     }
 
     locateButton.addEventListener('click', loadForecast);
     retryButton.addEventListener('click', loadForecast);
 
-    // Refresh while the page is open; browser permission is requested on first load.
+    // Browser geolocation permission is requested only as a direct user action
+    // or by a browser that permits geolocation when the page is opened.
     loadForecast();
     window.setInterval(loadForecast, 30 * 60 * 1000);
   </script>
