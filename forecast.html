@@ -3,30 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="MetLabs forecast dashboard — current conditions and a three-day forecast for your location." />
-  <title>Forecast | MetLabs</title>
+  <meta name="description" content="Regional forecast discussions from MetLabs: the reasoning, expected impacts, and confidence behind the forecast." />
+  <title>Forecast Discussions | MetLabs</title>
   <style>
     :root {
+      color-scheme: dark;
       --navy: #071b38;
       --navy-deep: #02091a;
       --blue: #1688ff;
-      --blue-bright: #2395ff;
+      --blue-bright: #54b4ff;
+      --cyan: #67d9e8;
       --white: #f7f9fc;
       --muted: #9db2ca;
-      --line: rgba(35, 149, 255, .28);
-      --panel: rgba(7, 27, 56, .72);
+      --line: rgba(99, 164, 222, .23);
+      --panel: rgba(7, 27, 56, .76);
+      --green: #6fe0b0;
+      --amber: #ffd166;
     }
     * { box-sizing: border-box; }
     body {
       min-height: 100vh;
       margin: 0;
-      background:
-        radial-gradient(circle at 82% 16%, rgba(22, 136, 255, .13), transparent 25rem),
+      background: radial-gradient(circle at 78% 12%, rgba(22, 136, 255, .16), transparent 28rem),
         linear-gradient(145deg, var(--navy-deep), var(--navy));
       color: var(--white);
       font-family: Arial, Helvetica, sans-serif;
     }
     a { color: inherit; text-decoration: none; }
+    button, select { font: inherit; }
     .shell { max-width: 1440px; min-height: 100vh; margin: auto; }
     nav { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 38px; border-bottom: 1px solid var(--line); }
     .brand { display: flex; align-items: center; gap: 12px; }
@@ -36,81 +40,79 @@
     .navlinks a { color: var(--muted); }
     .navlinks a:hover, .navlinks a[aria-current="page"] { color: var(--white); }
     .nav-cta { padding: 12px 18px; border: 1px solid var(--blue); border-radius: 999px; color: var(--white) !important; }
-    main { padding: 74px 38px 90px; }
-    .page-heading { max-width: 760px; margin-bottom: 42px; }
+    main { padding: 72px 38px 86px; }
+    .page-heading { max-width: 850px; margin-bottom: 42px; }
     .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--blue-bright); font: 12px monospace; letter-spacing: 2px; text-transform: uppercase; }
-    .eyebrow::before { width: 8px; height: 8px; background: var(--blue-bright); border-radius: 50%; content: ""; }
-    h1 { margin: 24px 0 18px; font-size: clamp(52px, 8vw, 96px); line-height: .92; letter-spacing: -.07em; }
-    .page-heading p { max-width: 580px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.6; }
-    .forecast-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 24px 80px rgba(0, 0, 0, .18); }
-    .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; border-bottom: 1px solid var(--line); }
-    .panel-title { margin: 0; font-size: 18px; }
-    .status { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font: 12px monospace; letter-spacing: 1px; text-transform: uppercase; }
-    .status::before { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--blue-bright); content: ""; }
-    .status[data-state="error"]::before { background: #ff7b82; }
-    .status[data-state="loading"]::before { background: #ffd166; }
-    .current { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding: 34px 32px; border-bottom: 1px solid var(--line); }
-    .place { margin: 0 0 10px; color: var(--muted); font: 12px monospace; letter-spacing: 1px; text-transform: uppercase; }
-    .condition { display: flex; align-items: center; gap: 18px; }
-    .weather-mark { font-size: 54px; line-height: 1; }
-    .temperature { margin: 0; font-size: clamp(58px, 8vw, 88px); line-height: .9; letter-spacing: -.07em; }
-    .condition-text { margin: 12px 0 0; color: var(--muted); font-size: 18px; }
-    .current-details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .detail { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(2, 9, 26, .24); }
-    .detail-label { display: block; margin-bottom: 8px; color: var(--muted); font: 11px monospace; letter-spacing: 1px; text-transform: uppercase; }
-    .detail-value { font-size: 20px; font-weight: 700; }
-    .section-heading { margin: 0; padding: 24px 28px 8px; font-size: 18px; }
-    .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 16px 28px 28px; }
-    .day { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: rgba(2, 9, 26, .24); }
-    .day-name { margin: 0 0 16px; color: var(--muted); font: 12px monospace; letter-spacing: 1px; text-transform: uppercase; }
-    .day-weather { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .day-icon { font-size: 30px; }
-    .day-condition { color: var(--muted); font-size: 14px; }
-    .day-temps { font-size: 20px; font-weight: 700; }
-    .day-temps span { margin-left: 8px; color: var(--muted); font-weight: 400; }
-    .day-rain { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
-    .empty-state { display: grid; justify-items: center; text-align: center; padding: 60px 24px 68px; }
-    .empty-state h2 { margin: 0 0 12px; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.04em; }
-    .empty-state p { max-width: 520px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
-    .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-    .button { display: inline-block; padding: 14px 20px; border: 1px solid var(--blue); border-radius: 999px; background: var(--blue); color: var(--white); font: inherit; font-weight: 800; cursor: pointer; transition: .18s ease; }
-    .button:hover { background: var(--blue-bright); transform: translateY(-2px); }
-    .button.secondary { background: transparent; }
-    .button.secondary:hover { background: rgba(35, 149, 255, .12); }
-    .button:focus-visible, a:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
-    .panel-note { padding: 16px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .eyebrow::before { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-bright); content: ""; }
+    h1 { margin: 22px 0 18px; font-size: clamp(48px, 7vw, 82px); line-height: .96; letter-spacing: -.065em; }
+    .page-heading p { max-width: 680px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
+    .desk { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 24px 80px rgba(0, 0, 0, .2); }
+    .desk-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 28px; border-bottom: 1px solid var(--line); }
+    .desk-head h2 { margin: 0; font-size: 18px; }
+    .desk-label { color: var(--muted); font: 11px monospace; letter-spacing: 1.3px; text-transform: uppercase; }
+    .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 18px 28px; border-bottom: 1px solid var(--line); }
+    .filter-label { margin-right: 5px; color: var(--muted); font: 11px monospace; letter-spacing: 1px; text-transform: uppercase; }
+    .region-filter { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+    .region-filter:hover, .region-filter[aria-pressed="true"] { border-color: var(--blue); background: rgba(22, 136, 255, .15); color: var(--white); }
+    .discussion-list { display: grid; gap: 16px; padding: 24px 28px 30px; }
+    .discussion { padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: rgba(2, 9, 26, .28); }
+    .discussion-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
+    .region-name { margin: 0 0 8px; color: var(--cyan); font: 12px monospace; letter-spacing: 1.5px; text-transform: uppercase; }
+    .discussion h3 { margin: 0; font-size: clamp(21px, 3vw, 29px); line-height: 1.2; letter-spacing: -.035em; }
+    .confidence { flex: 0 0 auto; padding: 7px 10px; border: 1px solid rgba(111, 224, 176, .35); border-radius: 999px; color: var(--green); font: 11px monospace; letter-spacing: .8px; text-transform: uppercase; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 20px; color: var(--muted); font: 12px monospace; }
+    .meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .meta span::before { width: 5px; height: 5px; border-radius: 50%; background: var(--blue-bright); content: ""; }
+    .discussion-body { max-width: 900px; color: #dce8f5; font-size: 15px; line-height: 1.78; }
+    .discussion-body p { margin: 0 0 15px; }
+    .discussion-body p:last-child { margin-bottom: 0; }
+    .discussion-body h4 { margin: 22px 0 8px; color: var(--white); font-size: 13px; font-family: monospace; letter-spacing: 1px; text-transform: uppercase; }
+    .discussion-body ul { margin: 8px 0 16px; padding-left: 21px; }
+    .discussion-body li { margin: 5px 0; }
+    .empty { padding: 52px 24px; text-align: center; }
+    .empty-mark { display: grid; width: 48px; height: 48px; margin: 0 auto 17px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--blue-bright); font-size: 22px; }
+    .empty h3 { margin: 0 0 10px; font-size: 22px; }
+    .empty p { max-width: 570px; margin: 0 auto; color: var(--muted); line-height: 1.65; }
+    .empty code { color: var(--cyan); font-size: .92em; }
+    .guidance { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+    .guide-card { padding: 23px 24px; border: 1px solid var(--line); border-radius: 14px; background: rgba(7, 27, 56, .58); }
+    .guide-card h2 { margin: 0 0 12px; font-size: 16px; }
+    .guide-card p, .guide-card li { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .guide-card p { margin: 0; }
+    .guide-card ul { margin: 0; padding-left: 19px; }
+    .guide-card li + li { margin-top: 5px; }
+    .contact-link { display: inline-block; margin-top: 15px; color: var(--blue-bright); font-size: 13px; font-weight: 700; }
+    .contact-link:hover { color: var(--white); }
+    .desk-note { padding: 15px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.55; }
     footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 38px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
     .footer-meta { display: flex; align-items: center; gap: 22px; }
     [hidden] { display: none !important; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
     @media (max-width: 760px) {
       nav { padding: 18px 22px; gap: 12px; }
       .brand img { height: 40px; width: 40px; }
       .navlinks { gap: 14px; font-size: 12px; }
       .navlinks a[href="index.html#about"] { display: none; }
       .nav-cta { padding: 10px 12px; }
-      main { padding: 58px 22px 68px; }
-      .page-heading { margin-bottom: 32px; }
-      .panel-top { align-items: flex-start; flex-direction: column; padding: 20px; }
-      .current { grid-template-columns: 1fr; padding: 26px 20px; }
-      .days { gap: 10px; padding: 14px 20px 22px; }
-      .day { padding: 15px 12px; }
-      .section-heading { padding: 22px 20px 6px; }
-      .panel-note { padding: 15px 20px; }
+      main { padding: 56px 22px 66px; }
+      .desk-head { align-items: flex-start; flex-direction: column; padding: 20px; }
+      .filters { padding: 16px 20px; }
+      .discussion-list { padding: 18px 20px 22px; }
+      .discussion { padding: 20px; }
+      .guidance { grid-template-columns: 1fr; }
+      .desk-note { padding: 15px 20px; }
       footer { padding: 22px; }
     }
     @media (max-width: 520px) {
-      .days { grid-template-columns: 1fr; }
-      .day { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
-      .day-name { grid-column: 1 / -1; margin-bottom: 4px; }
-      .day-weather { margin: 0; }
-      .day-rain { grid-column: 1 / -1; margin: 0; }
+      .discussion-top { flex-direction: column; }
+      .confidence { order: -1; }
     }
     @media (max-width: 420px) {
       .brand-name { display: none; }
       .navlinks { gap: 10px; font-size: 11px; }
       .nav-cta { padding: 9px 10px; }
       .page-heading p { font-size: 16px; }
-      footer { flex-direction: column; align-items: flex-start; }
+      footer { align-items: flex-start; flex-direction: column; }
       .footer-meta { flex-wrap: wrap; gap: 12px; }
     }
   </style>
@@ -133,48 +135,42 @@
     <main>
       <header class="page-heading">
         <div class="eyebrow">MetLabs · Forecast desk</div>
-        <h1>Know what’s<br />moving overhead.</h1>
-        <p>Current conditions and a three-day forecast for your location. Allow location access to see local weather in Fahrenheit.</p>
+        <h1>The thinking<br />behind the forecast.</h1>
+        <p>Regional forecast discussions with the setup, timing, expected impacts, and confidence behind the outlook—not just numbers on a map.</p>
       </header>
 
-      <section class="forecast-panel" aria-labelledby="forecast-panel-title">
-        <div class="panel-top">
-          <h2 class="panel-title" id="forecast-panel-title">Forecast overview</h2>
-          <span class="status" id="status" data-state="idle" role="status" aria-live="polite">Location needed</span>
+      <section class="desk" aria-labelledby="desk-title">
+        <div class="desk-head">
+          <h2 id="desk-title">Latest regional discussions</h2>
+          <span class="desk-label" id="discussion-count" aria-live="polite">No discussions posted</span>
         </div>
+        <div class="filters" id="region-filters" aria-label="Filter forecast discussions by region">
+          <span class="filter-label">Filter region</span>
+        </div>
+        <div class="discussion-list" id="discussion-list" aria-live="polite"></div>
+        <div class="empty" id="empty-state">
+          <div class="empty-mark" aria-hidden="true">↗</div>
+          <h3 id="empty-title">No discussions posted yet</h3>
+          <p id="empty-copy">When you publish a regional outlook, it will appear here with its issue time, valid period, confidence, and forecaster discussion.</p>
+        </div>
+        <div class="desk-note">MetLabs forecast discussions are editorial outlooks, not official National Weather Service products or warnings. Always follow official alerts and local emergency guidance.</div>
+      </section>
 
-        <div class="empty-state" id="empty-state">
-          <h2 id="message-title">See your local forecast</h2>
-          <p id="message">Allow location access in your browser to load current conditions and the next three days. Your coordinates are used only to request the forecast and are not saved by this page.</p>
-          <div class="actions">
-            <button class="button" id="locate-button" type="button">Use my current location</button>
-            <button class="button secondary" id="retry-button" type="button" hidden>Try again</button>
-          </div>
-        </div>
-
-        <div id="weather-content" hidden>
-          <section class="current" aria-label="Current conditions">
-            <div>
-              <p class="place" id="place">Your location</p>
-              <div class="condition">
-                <span class="weather-mark" id="current-icon" aria-hidden="true">☁</span>
-                <div>
-                  <p class="temperature" id="temperature">—°</p>
-                  <p class="condition-text" id="condition">—</p>
-                </div>
-              </div>
-            </div>
-            <div class="current-details">
-              <div class="detail"><span class="detail-label">Feels like</span><span class="detail-value" id="feels-like">—</span></div>
-              <div class="detail"><span class="detail-label">Humidity</span><span class="detail-value" id="humidity">—</span></div>
-              <div class="detail"><span class="detail-label">Wind</span><span class="detail-value" id="wind">—</span></div>
-              <div class="detail"><span class="detail-label">Precipitation</span><span class="detail-value" id="precipitation">—</span></div>
-            </div>
-          </section>
-          <h2 class="section-heading">Next three days</h2>
-          <div class="days" id="days"></div>
-        </div>
-        <div class="panel-note" id="updated-note">Weather data loads after you allow location access. Forecast provided by Open-Meteo.</div>
+      <section class="guidance" aria-label="Publishing guidance">
+        <article class="guide-card">
+          <h2>Publish a discussion</h2>
+          <p>This site is a static HTML page, so new discussions are added to the <code>forecastDiscussions</code> list in this page's script and published with a site update. Posts are displayed newest first and can be filtered by region.</p>
+          <a class="contact-link" href="mailto:hello@metlab.us?subject=MetLabs%20Forecast%20Discussion">Contact MetLabs about a forecast ↗</a>
+        </article>
+        <article class="guide-card">
+          <h2>Suggested discussion outline</h2>
+          <ul>
+            <li><strong>Synopsis:</strong> the main forecast takeaway and key hazards.</li>
+            <li><strong>Pattern:</strong> the relevant features and forecast reasoning.</li>
+            <li><strong>Timing and impacts:</strong> when and where conditions may change.</li>
+            <li><strong>Confidence:</strong> what is certain, uncertain, and worth monitoring.</li>
+          </ul>
+        </article>
       </section>
     </main>
 
@@ -191,147 +187,82 @@
   </div>
 
   <script>
-    const statusEl = document.getElementById('status');
+    // Add each published forecast discussion here, then commit and deploy the page.
+    // Keep bodyHtml to trusted, authored HTML only; this static page has no publishing backend.
+    // Example shape:
+    // {
+    //   region: 'Central Plains', title: 'Severe weather potential late Tuesday',
+    //   issued: 'Tuesday, 9:00 AM CT', valid: 'Tuesday afternoon through overnight',
+    //   confidence: 'Moderate confidence', synopsis: 'A brief plain-language summary.',
+    //   bodyHtml: '<h4>Forecast reasoning</h4><p>Your discussion text...</p>'
+    // }
+    const forecastDiscussions = [];
+    const discussionList = document.getElementById('discussion-list');
+    const filterContainer = document.getElementById('region-filters');
     const emptyState = document.getElementById('empty-state');
-    const messageTitle = document.getElementById('message-title');
-    const message = document.getElementById('message');
-    const locateButton = document.getElementById('locate-button');
-    const retryButton = document.getElementById('retry-button');
-    const weatherContent = document.getElementById('weather-content');
-    const updatedNote = document.getElementById('updated-note');
+    const countLabel = document.getElementById('discussion-count');
+    let selectedRegion = 'All regions';
 
-    function weatherDescription(code) {
-      if (code === 0) return ['Clear sky', '☀️'];
-      if ([1, 2].includes(code)) return ['Partly cloudy', '🌤️'];
-      if (code === 3) return ['Overcast', '☁️'];
-      if ([45, 48].includes(code)) return ['Fog', '🌫️'];
-      if ([51, 53, 55, 56, 57].includes(code)) return ['Drizzle', '🌦️'];
-      if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return ['Rain', '🌧️'];
-      if ([71, 73, 75, 77, 85, 86].includes(code)) return ['Snow', '🌨️'];
-      if ([95, 96, 99].includes(code)) return ['Thunderstorm', '⛈️'];
-      return ['Conditions unavailable', '☁️'];
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[character]));
     }
 
-    function setStatus(text, state) {
-      statusEl.textContent = text;
-      statusEl.dataset.state = state;
-    }
-
-    function showError(title, text) {
-      weatherContent.hidden = true;
-      emptyState.hidden = false;
-      messageTitle.textContent = title;
-      message.textContent = text;
-      locateButton.hidden = false;
-      locateButton.textContent = 'Use my current location';
-      retryButton.hidden = false;
-      setStatus('Unable to load', 'error');
-    }
-
-    function getPosition() {
-      return new Promise((resolve, reject) => {
-        if (!('geolocation' in navigator)) {
-          reject(new Error('Geolocation is not supported by this browser.'));
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: false,
-          timeout: 15000,
-          maximumAge: 15 * 60 * 1000
+    function renderFilters(regions) {
+      filterContainer.replaceChildren(filterContainer.firstElementChild);
+      ['All regions', ...regions].forEach((region) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'region-filter';
+        button.textContent = region;
+        button.setAttribute('aria-pressed', String(region === selectedRegion));
+        button.addEventListener('click', () => {
+          selectedRegion = region;
+          renderDiscussions();
         });
+        filterContainer.append(button);
       });
     }
 
-    async function loadForecast() {
-      emptyState.hidden = false;
-      weatherContent.hidden = true;
-      messageTitle.textContent = 'Finding your location…';
-      message.textContent = 'Your browser will ask you to allow location access. The forecast refreshes automatically every 30 minutes.';
-      locateButton.hidden = true;
-      retryButton.hidden = true;
-      setStatus('Loading', 'loading');
+    function renderDiscussions() {
+      const sorted = [...forecastDiscussions].sort((a, b) => new Date(b.sortDate || 0) - new Date(a.sortDate || 0));
+      const regions = [...new Set(sorted.map((item) => item.region).filter(Boolean))].sort();
+      if (selectedRegion !== 'All regions' && !regions.includes(selectedRegion)) selectedRegion = 'All regions';
+      renderFilters(regions);
 
-      try {
-        const position = await getPosition();
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
-        const params = new URLSearchParams({
-          latitude: latitude.toString(),
-          longitude: longitude.toString(),
-          current: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,precipitation',
-          daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code',
-          forecast_days: '3',
-          temperature_unit: 'fahrenheit',
-          wind_speed_unit: 'mph',
-          precipitation_unit: 'inch',
-          timezone: 'auto'
-        });
-        const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
-        if (!response.ok) throw new Error('Weather service returned an error. Please try again shortly.');
-        const data = await response.json();
-        if (!data.current || !data.daily || !data.daily.time?.length) throw new Error('Forecast data was unavailable for this location.');
-        renderForecast(data);
-      } catch (error) {
-        let title = 'Could not load your forecast';
-        let text = error.message || 'Please try again.';
-        if (error.code === 1) {
-          title = 'Location permission is needed';
-          text = 'Allow location access in your browser settings, then try again. Your location is not stored by this page.';
-        } else if (error.code === 2) {
-          title = 'Location could not be determined';
-          text = 'Check that location services are enabled, then try again.';
-        } else if (error.code === 3) {
-          title = 'Location request timed out';
-          text = 'Check your connection and location settings, then try again.';
-        }
-        showError(title, text);
+      const visible = selectedRegion === 'All regions'
+        ? sorted
+        : sorted.filter((item) => item.region === selectedRegion);
+      discussionList.replaceChildren();
+      countLabel.textContent = `${visible.length} ${visible.length === 1 ? 'discussion' : 'discussions'}${selectedRegion === 'All regions' ? '' : ` · ${selectedRegion}`}`;
+      emptyState.hidden = visible.length > 0;
+      discussionList.hidden = visible.length === 0;
+      if (!visible.length && forecastDiscussions.length && selectedRegion !== 'All regions') {
+        document.getElementById('empty-title').textContent = `No discussions for ${selectedRegion}`;
+        document.getElementById('empty-copy').textContent = 'Choose another region to view its latest forecast discussion.';
+      } else {
+        document.getElementById('empty-title').textContent = forecastDiscussions.length ? 'No discussions in this region' : 'No discussions posted yet';
+        document.getElementById('empty-copy').textContent = forecastDiscussions.length
+          ? 'Choose another region or select All regions to see the available outlooks.'
+          : 'When you publish a regional outlook, it will appear here with its issue time, valid period, confidence, and forecaster discussion.';
       }
-    }
 
-    function renderForecast(data) {
-      const current = data.current;
-      const currentWeather = weatherDescription(current.weather_code);
-      document.getElementById('place').textContent = 'Your current location';
-      document.getElementById('current-icon').textContent = currentWeather[1];
-      document.getElementById('temperature').textContent = `${Math.round(current.temperature_2m)}°`;
-      document.getElementById('condition').textContent = currentWeather[0];
-      document.getElementById('feels-like').textContent = `${Math.round(current.apparent_temperature)}°F`;
-      document.getElementById('humidity').textContent = `${current.relative_humidity_2m}%`;
-      document.getElementById('wind').textContent = `${Math.round(current.wind_speed_10m)} mph`;
-      document.getElementById('precipitation').textContent = `${current.precipitation} in`;
-
-      const days = document.getElementById('days');
-      days.replaceChildren();
-      data.daily.time.forEach((date, index) => {
-        const weather = weatherDescription(data.daily.weather_code[index]);
-        const dateLabel = index === 0 ? 'Today' : new Intl.DateTimeFormat(undefined, {
-          weekday: 'long', timeZone: data.timezone
-        }).format(new Date(`${date}T12:00:00`));
-        const card = document.createElement('article');
-        card.className = 'day';
-        card.innerHTML = `
-          <h3 class="day-name">${dateLabel}</h3>
-          <div class="day-weather"><span class="day-icon" aria-hidden="true">${weather[1]}</span><span class="day-condition">${weather[0]}</span></div>
-          <div class="day-temps">${Math.round(data.daily.temperature_2m_max[index])}° <span>${Math.round(data.daily.temperature_2m_min[index])}°</span></div>
-          <p class="day-rain">Precipitation: ${data.daily.precipitation_sum[index]} in</p>`;
-        days.append(card);
+      visible.forEach((item) => {
+        const article = document.createElement('article');
+        article.className = 'discussion';
+        article.innerHTML = `
+          <div class="discussion-top">
+            <div><p class="region-name">${escapeHtml(item.region)}</p><h3>${escapeHtml(item.title)}</h3></div>
+            <span class="confidence">${escapeHtml(item.confidence || 'Confidence not specified')}</span>
+          </div>
+          <p class="meta"><span>Issued ${escapeHtml(item.issued || 'Time not specified')}</span><span>Valid ${escapeHtml(item.valid || 'Period not specified')}</span></p>
+          <div class="discussion-body"><p><strong>Synopsis:</strong> ${escapeHtml(item.synopsis || '')}</p>${item.bodyHtml || ''}</div>`;
+        discussionList.append(article);
       });
-
-      emptyState.hidden = true;
-      weatherContent.hidden = false;
-      locateButton.hidden = false;
-      locateButton.textContent = 'Refresh my forecast';
-      setStatus('Updated', 'ready');
-      updatedNote.textContent = `Updated ${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: data.timezone }).format(new Date())} · Fahrenheit · Data: Open-Meteo`;
     }
 
-    locateButton.addEventListener('click', loadForecast);
-    retryButton.addEventListener('click', loadForecast);
-
-    // Browser geolocation permission is requested only as a direct user action
-    // or by a browser that permits geolocation when the page is opened.
-    loadForecast();
-    window.setInterval(loadForecast, 30 * 60 * 1000);
+    renderDiscussions();
   </script>
 </body>
 </html>
