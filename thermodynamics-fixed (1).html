@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Explore atmospheric stability with a Skew-T log-P diagram, parcel analysis, CAPE, CIN, LCL, LFC, and equilibrium level." />
+  <meta name="theme-color" content="#071b38" />
+  <title>Thermodynamics | MetLabs</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #071b38; --navy-deep: #02091a; --blue: #1688ff; --blue-bright: #54b4ff;
+      --cyan: #67d9e8; --green: #6fe0b0; --amber: #ffd166; --red: #ff7b82;
+      --white: #f7f9fc; --muted: #9db2ca; --line: rgba(99,164,222,.23); --panel: rgba(7,27,56,.78);
+    }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: radial-gradient(circle at 82% 10%, rgba(22,136,255,.13), transparent 26rem), linear-gradient(145deg,var(--navy-deep),var(--navy)); color: var(--white); font-family: Arial,Helvetica,sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    button,input,select { font: inherit; }
+    .shell { max-width: 1440px; min-height: 100vh; margin: auto; }
+    nav { min-height: 82px; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:18px 38px; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; font-size:20px; font-weight:900; letter-spacing:-.5px; }
+    .brand img { width:48px; height:48px; object-fit:contain; }
+    .navlinks { display:flex; align-items:center; gap:24px; font-size:13px; font-weight:700; }
+    .navlinks a { color:var(--muted); } .navlinks a:hover,.navlinks a[aria-current="page"] { color:var(--white); }
+    .nav-cta { padding:11px 16px; border:1px solid var(--blue); border-radius:999px; color:var(--white)!important; }
+    main { padding:64px 38px 86px; }
+    .page-heading { max-width:900px; margin-bottom:30px; }
+    .eyebrow { display:flex; align-items:center; gap:10px; color:var(--blue-bright); font:12px monospace; letter-spacing:2px; text-transform:uppercase; }
+    .eyebrow:before { content:""; width:8px; height:8px; border-radius:50%; background:var(--blue-bright); }
+    h1 { margin:20px 0 15px; font-size:clamp(48px,7vw,84px); line-height:.94; letter-spacing:-.07em; }
+    .page-heading p { max-width:760px; margin:0; color:var(--muted); font-size:17px; line-height:1.6; }
+    .panel { border:1px solid var(--line); border-radius:18px; background:var(--panel); box-shadow:0 20px 65px rgba(0,0,0,.2); }
+    .controls { display:grid; grid-template-columns:2fr 1fr auto; align-items:end; gap:14px; padding:20px; }
+    label { display:grid; gap:7px; color:var(--muted); font:11px monospace; letter-spacing:.8px; text-transform:uppercase; }
+    input,select { min-width:0; width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#06152d; color:var(--white); }
+    input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+    .button { min-height:44px; padding:11px 18px; border:1px solid var(--blue); border-radius:999px; background:var(--blue); color:white; font-weight:800; cursor:pointer; }
+    .button:hover:not(:disabled) { background:var(--blue-bright); } .button:disabled { opacity:.65; cursor:wait; }
+    .help { grid-column:1/-1; margin:0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .status { min-height:22px; margin:15px 0 20px; color:var(--muted); font-size:13px; }
+    .status[data-state="error"] { color:var(--red); } .status[data-state="loading"] { color:var(--amber); } .status[data-state="ready"] { color:var(--green); }
+    .section-label { margin:30px 0 13px; color:var(--blue-bright); font:11px monospace; letter-spacing:1.6px; text-transform:uppercase; }
+    .results { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+    .metric { min-height:112px; padding:17px; border:1px solid var(--line); border-radius:14px; background:var(--panel); }
+    .metric-label { display:block; margin-bottom:13px; color:var(--muted); font:10px monospace; letter-spacing:.8px; text-transform:uppercase; }
+    .metric strong { display:block; font-size:clamp(20px,2.4vw,30px); letter-spacing:-.04em; }
+    .metric small { display:block; margin-top:5px; color:var(--muted); font-size:11px; }
+    .chart-panel { margin-top:16px; overflow:hidden; }
+    .chart-head { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:17px 21px; border-bottom:1px solid var(--line); }
+    .chart-head h2 { margin:0; font-size:16px; } .chart-head span { color:var(--muted); font:10px monospace; letter-spacing:.8px; }
+    .chart-wrap { overflow-x:auto; padding:12px; }
+    #skewt { display:block; width:100%; min-width:680px; height:auto; }
+    .gridline { stroke:rgba(157,178,202,.19); stroke-width:1; } .axis-label,.chart-label { fill:var(--muted); font:11px Arial,sans-serif; }
+    .isotherm { stroke:rgba(157,178,202,.22); stroke-width:1; } .zero-line { stroke:rgba(255,209,102,.67); stroke-width:1.5; stroke-dasharray:6 5; }
+    .temperature { fill:none; stroke:#ff707a; stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+    .dewpoint { fill:none; stroke:#63d6a5; stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+    .parcel { fill:none; stroke:#f7f9fc; stroke-width:2.5; stroke-dasharray:7 4; stroke-linejoin:round; }
+    .cape-fill { fill:rgba(255,112,122,.24); stroke:none; } .cin-fill { fill:rgba(84,180,255,.25); stroke:none; }
+    .legend { display:flex; flex-wrap:wrap; gap:18px; padding:0 20px 17px; color:var(--muted); font-size:11px; }
+    .legend span { display:inline-flex; align-items:center; gap:7px; } .swatch { width:18px; height:3px; border-radius:2px; background:var(--swatch); }
+    .wind-wrap { display:grid; grid-template-columns:1fr 250px; gap:16px; margin-top:16px; }
+    .wind-panel,.profile-panel { padding:19px; } .wind-panel h2,.profile-panel h2 { margin:0 0 14px; font-size:16px; }
+    .wind-table { width:100%; border-collapse:collapse; font-size:12px; } .wind-table th,.wind-table td { padding:8px 7px; border-bottom:1px solid var(--line); text-align:left; }
+    .wind-table th { color:var(--muted); font:10px monospace; letter-spacing:.7px; text-transform:uppercase; }
+    .wind-table td:last-child,.wind-table th:last-child { text-align:right; }
+    .profile-panel p,.note { color:var(--muted); font-size:12px; line-height:1.6; }
+    .note { margin:17px 0 0; }
+    footer { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:24px 38px; border-top:1px solid var(--line); color:var(--muted); font-size:12px; }
+    @media(max-width:950px) { .controls { grid-template-columns:repeat(2,minmax(0,1fr)); } .results { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media(max-width:700px) { nav { padding:16px 20px; gap:12px; } .brand img { width:40px;height:40px; } .brand { font-size:17px; } .navlinks { gap:12px; font-size:11px; } .navlinks a[href="index.html#about"] { display:none; } main { padding:45px 20px 60px; } .wind-wrap { grid-template-columns:1fr; } footer { padding:20px; } }
+    @media(max-width:480px) { .brand span { display:none; } .navlinks { gap:9px; } .nav-cta { padding:9px 10px; } .controls { grid-template-columns:1fr; } .help { grid-column:auto; } .results { grid-template-columns:repeat(2,minmax(0,1fr)); } footer { flex-direction:column; align-items:flex-start; } }
+  .severe-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.severe-layout .results{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.severe-layout .metric{min-height:92px}.hodo-svg{display:block;width:100%;height:auto;max-height:490px}.severe-note{padding:0 18px 16px;color:var(--muted);font-size:12px;line-height:1.6}@media(max-width:850px){.severe-layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" /><span>METLABS</span></a>
+      <div class="navlinks"><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics.html" aria-current="page">Thermodynamics</a><a href="index.html#about">About</a><a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a></div>
+    </nav>
+    <main>
+      <header class="page-heading">
+        <div class="eyebrow">MetLabs · Atmospheric science</div>
+        <h1>Thermodynamics<br />in the sounding.</h1>
+        <p>Explore a Skew-T log-P profile and parcel diagnostics. Choose a location and forecast time; the diagram plots model pressure-level data and estimates CAPE, CIN, LCL, LFC, and equilibrium level.</p>
+      </header>
+      <section aria-label="Sounding controls">
+        <form class="panel controls" id="sounding-form">
+          <label>Station name / identifier<input id="station" value="KGSO" placeholder="e.g. KCLT, KGSO, Greensboro" maxlength="100" required autocomplete="off" list="station-suggestions" /><datalist id="station-suggestions"></datalist></label>
+          <label>Valid time<select id="valid-time" disabled><option>Load profile first</option></select></label>
+          <button class="button" id="load-button" type="submit">Load profile</button>
+          <p class="help">Enter an ICAO or IATA airport identifier, airport name, or city name. Coordinates are resolved automatically. The time selector is populated from available model forecast hours after loading.</p>
+        </form>
+        <p class="status" id="status" role="status" aria-live="polite">Ready. Load a pressure-level profile to begin.</p>
+      </section>
+      <section aria-labelledby="diagnostics-title">
+        <h2 class="section-label" id="diagnostics-title">Parcel diagnostics</h2>
+        <div class="results" aria-live="polite">
+          <article class="metric"><span class="metric-label">Surface-based CAPE</span><strong id="cape">—</strong><small>J/kg</small></article>
+          <article class="metric"><span class="metric-label">Surface-based CIN</span><strong id="cin">—</strong><small>J/kg</small></article>
+          <article class="metric"><span class="metric-label">LCL</span><strong id="lcl">—</strong><small id="lcl-temp">Pressure · temperature</small></article>
+          <article class="metric"><span class="metric-label">LFC</span><strong id="lfc">—</strong><small id="lfc-temp">Pressure · temperature</small></article>
+          <article class="metric"><span class="metric-label">Equilibrium level</span><strong id="el">—</strong><small id="el-temp">Pressure · temperature</small></article>
+        </div>
+        <article class="panel chart-panel">
+          <div class="chart-head"><h2>Skew-T log-P</h2><span id="chart-caption">PROFILE NOT LOADED</span></div>
+          <div class="chart-wrap"><svg id="skewt" viewBox="0 0 900 650" role="img" aria-label="Skew-T thermodynamic diagram awaiting profile data"><text x="450" y="320" text-anchor="middle" class="axis-label">Load a pressure-level profile to display the sounding.</text></svg></div>
+          <div class="legend"><span><i class="swatch" style="--swatch:#ff707a"></i>Environmental temperature</span><span><i class="swatch" style="--swatch:#63d6a5"></i>Dew point</span><span><i class="swatch" style="--swatch:#f7f9fc"></i>Parcel path</span><span><i class="swatch" style="--swatch:#ff707a"></i>CAPE</span><span><i class="swatch" style="--swatch:#54b4ff"></i>CIN</span></div>
+        </article>
+        <div class="wind-wrap">
+          <article class="panel wind-panel"><h2>Wind by pressure level</h2><div id="wind-content"><p class="profile-panel p">Wind barbs and level data appear after loading a profile.</p></div></article>
+          <aside class="panel profile-panel"><h2>About this profile</h2><p id="source-note">No profile loaded. This page requests pressure-level forecast output for the selected station.</p><p>Parcel indices are browser-side approximations from the available pressure levels, not an operational sounding analysis. Use an observed radiosonde sounding for official diagnostics.</p></aside>
+        </div>
+        <p class="note">Model pressure-level fields are provided by Open-Meteo. This page does not retrieve the University of Wyoming observed sounding archive used by the supplied Python example; a static HTML page cannot reliably query that service directly because of browser cross-origin restrictions. Forecast/model profiles are not observations.</p>
+      </section>
+<section aria-labelledby="severe-title"><h2 class="section-label" id="severe-title">Severe weather analysis</h2><div class="severe-layout"><article class="panel"><div class="chart-head"><h2>Hodograph</h2><span>WIND · KT</span></div><svg id="hodo" class="hodo-svg" viewBox="0 0 440 440" role="img" aria-label="Height-colored wind hodograph"><text x="220" y="220" text-anchor="middle" class="axis-label">Load a profile to view winds.</text></svg><div class="legend"><span><i class="swatch" style="--swatch:#ff707a"></i>0–1 km</span><span><i class="swatch" style="--swatch:#63d6a5"></i>1–3 km</span><span><i class="swatch" style="--swatch:#54b4ff"></i>3–6 km</span><span><i class="swatch" style="--swatch:#c4a3ff"></i>6–9 km</span></div><p class="severe-note">RM / LM: Bunkers right / left movers. Wind vectors point toward motion. Surface wind uses 10 m wind as a proxy.</p></article><article class="panel"><div class="chart-head"><h2>Kinematic & composite indices</h2><span>MODEL ESTIMATES</span></div><div class="results" aria-live="polite"><article class="metric"><span class="metric-label">0–1 km bulk shear</span><strong id="shear1">—</strong><small>kt</small></article><article class="metric"><span class="metric-label">0–3 km bulk shear</span><strong id="shear3">—</strong><small>kt</small></article><article class="metric"><span class="metric-label">0–6 km bulk shear</span><strong id="shear6">—</strong><small>kt</small></article><article class="metric"><span class="metric-label">0–1 km SRH</span><strong id="srh1">—</strong><small>m²/s²</small></article><article class="metric"><span class="metric-label">0–3 km SRH</span><strong id="srh3">—</strong><small>m²/s²</small></article><article class="metric"><span class="metric-label">Right mover</span><strong id="rm">—</strong><small>Direction toward · speed</small></article><article class="metric"><span class="metric-label">Left mover</span><strong id="lm">—</strong><small>Direction toward · speed</small></article><article class="metric"><span class="metric-label">0–1 km SB EHI</span><strong id="ehi1">—</strong><small>Dimensionless</small></article><article class="metric"><span class="metric-label">0–3 km SB EHI</span><strong id="ehi3">—</strong><small>Dimensionless</small></article><article class="metric"><span class="metric-label">Fixed-layer STP</span><strong id="stp">—</strong><small>Surface-based · approximate</small></article></div><p class="severe-note" id="severe-note">SRH uses the right-moving storm vector. Composite indices are not tornado probabilities.</p></article></div></section>
+    </main>
+    <footer><a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" /><span>METLABS</span></a><span>© 2026 MetLabs. Read the sky. Lead ahead.</span></footer>
+  </div>
+  <script>
+    (() => {
+      'use strict';
+      const levels = [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500, 400, 300, 250, 200, 150, 100];
+      const form = document.getElementById('sounding-form');
+      const button = document.getElementById('load-button');
+      const status = document.getElementById('status');
+      const timeSelect = document.getElementById('valid-time');
+      let profileHours = [];
+      const setStatus = (text, state = '') => { status.textContent = text; status.dataset.state = state; };
+      const finite = value => Number.isFinite(value);
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      const saturationVaporPressure = c => 6.112 * Math.exp((17.67 * c) / (c + 243.5));
+      const dewpointFromRh = (temperature, rh) => {
+        const vapor = saturationVaporPressure(temperature) * clamp(rh, 1, 100) / 100;
+        const log = Math.log(vapor / 6.112);
+        return 243.5 * log / (17.67 - log);
+      };
+      const saturationMixingRatio = (temperatureC, pressureHpa) => {
+        const vapor = Math.min(saturationVaporPressure(temperatureC), pressureHpa * 0.99);
+        return 0.622 * vapor / (pressureHpa - vapor);
+      };
+      const virtualTemperature = (temperatureC, mixingRatio) => (temperatureC + 273.15) * (1 + mixingRatio / 0.622) / (1 + mixingRatio) - 273.15;
+      const moistLapse = (temperatureC, pressureHpa) => {
+        const t = temperatureC + 273.15;
+        const rs = saturationMixingRatio(temperatureC, pressureHpa);
+        const numerator = 9.80665 * (1 + (2.5e6 * rs) / (287.05 * t));
+        const denominator = 1004 * (1 + (2.5e6 ** 2 * rs) / (1004 * 461.5 * t * t));
+        return numerator / denominator;
+      };
+      function makeParcel(profile) {
+        const surface = profile[0];
+        const t0 = surface.temperature + 273.15;
+        const td0 = surface.dewpoint + 273.15;
+        const tlcl = 1 / (1 / (td0 - 56) + Math.log(t0 / td0) / 800) + 56;
+        const plcl = surface.pressure * Math.pow(tlcl / t0, 1 / 0.2854);
+        let parcelTemperature = t0 - 273.15;
+        let previousPressure = surface.pressure;
+        const result = [];
+        for (const point of profile) {
+          if (point.pressure >= plcl) {
+            parcelTemperature = t0 * Math.pow(point.pressure / surface.pressure, 0.2854) - 273.15;
+          } else {
+            if (previousPressure > plcl) { previousPressure = plcl; parcelTemperature = tlcl - 273.15; }
+            const steps = Math.max(1, Math.ceil((previousPressure - point.pressure) / 5));
+            let pressure = previousPressure;
+            for (let i = 0; i < steps; i++) {
+              const nextPressure = pressure + (point.pressure - previousPressure) / steps;
+              const midPressure = (pressure + nextPressure) / 2;
+              const lapse = moistLapse(parcelTemperature, midPressure);
+              const tv = (parcelTemperature + 273.15) * (1 + saturationMixingRatio(parcelTemperature, midPressure) / 0.622) / (1 + saturationMixingRatio(parcelTemperature, midPressure));
+              const dz = -287.05 * tv / 9.80665 * Math.log(nextPressure / pressure);
+              parcelTemperature -= lapse * dz;
+              pressure = nextPressure;
+            }
+          }
+          result.push({ pressure: point.pressure, temperature: parcelTemperature });
+          previousPressure = point.pressure;
+        }
+        return { points: result, lclPressure: plcl, lclTemperature: tlcl - 273.15 };
+      }
+      function interpolateAtPressure(points, pressure, key) {
+        for (let i = 0; i < points.length - 1; i++) {
+          const a = points[i], b = points[i + 1];
+          if (pressure <= a.pressure && pressure >= b.pressure) {
+            const fraction = Math.log(pressure / a.pressure) / Math.log(b.pressure / a.pressure);
+            return a[key] + fraction * (b[key] - a[key]);
+          }
+        }
+        return points[points.length - 1]?.[key] ?? null;
+      }
+      function calculateIndices(profile, parcel) {
+        const rows = profile.map((p, index) => {
+          const parcelT = parcel.points[index].temperature;
+          const envMix = saturationMixingRatio(p.dewpoint, p.pressure);
+          const parcelMix = p.pressure < parcel.lclPressure ? saturationMixingRatio(parcelT, p.pressure) : saturationMixingRatio(profile[0].dewpoint, profile[0].pressure);
+          const envTv = virtualTemperature(p.temperature, envMix);
+          const parcelTv = virtualTemperature(parcelT, parcelMix);
+          return { pressure: p.pressure, parcelT, buoyancy: 9.80665 * (parcelTv - envTv) / (envTv + 273.15) };
+        });
+        let cape = 0, cin = 0;
+        let lfcPressure = null, elPressure = null;
+        for (let i = 0; i < rows.length - 1; i++) {
+          const a = rows[i], b = rows[i + 1];
+          const meanT = ((profile[i].temperature + profile[i + 1].temperature) / 2) + 273.15;
+          const dz = -287.05 * meanT / 9.80665 * Math.log(b.pressure / a.pressure);
+          const meanB = (a.buoyancy + b.buoyancy) / 2;
+          if (b.pressure <= parcel.lclPressure && meanB > 0) {
+            if (lfcPressure === null) lfcPressure = a.pressure;
+            cape += meanB * dz;
+          } else if (lfcPressure === null && meanB < 0) {
+            cin += meanB * dz;
+          } else if (lfcPressure !== null && elPressure === null && a.buoyancy > 0 && b.buoyancy <= 0) {
+            const fraction = a.buoyancy / (a.buoyancy - b.buoyancy);
+            elPressure = Math.exp(Math.log(a.pressure) + fraction * Math.log(b.pressure / a.pressure));
+          }
+        }
+        
+        return { cape: Math.max(0, cape), cin: Math.min(0, cin), lfcPressure, elPressure, rows };
+      }
+      function setMetric(id, value, unit = '') { document.getElementById(id).textContent = value == null || !finite(value) ? '—' : `${Math.round(value)}${unit}`; }
+      function renderMetrics(profile, parcel, indices) {
+        setMetric('cape', indices.cape); setMetric('cin', indices.cin);
+        setMetric('lcl', parcel.lclPressure, ' hPa');
+        document.getElementById('lcl-temp').textContent = `${parcel.lclTemperature.toFixed(1)} °C`;
+        setMetric('lfc', indices.lfcPressure, ' hPa');
+        document.getElementById('lfc-temp').textContent = indices.lfcPressure == null ? 'No LFC found in profile' : `${interpolateAtPressure(profile, indices.lfcPressure, 'temperature').toFixed(1)} °C environment`;
+        setMetric('el', indices.elPressure, ' hPa');
+        document.getElementById('el-temp').textContent = indices.elPressure == null ? 'No EL found in profile' : `${interpolateAtPressure(profile, indices.elPressure, 'temperature').toFixed(1)} °C environment`;
+      }
+      function drawSkewT(profile, parcel, indices, location, time) {
+        const svg = document.getElementById('skewt');
+        const ns = 'http://www.w3.org/2000/svg';
+        const W = 900, H = 650, pad = { left: 74, right: 112, top: 32, bottom: 62 };
+        const pTop = 100, pBottom = Math.max(1050, Math.ceil(profile[0].pressure/50)*50), tMin = -40, tMax = 50, skew = H - pad.top - pad.bottom;
+        const xBase = t => pad.left + (t - tMin) / (tMax - tMin) * (W - pad.left - pad.right);
+        const yAt = p => pad.top + Math.log(p / pTop) / Math.log(pBottom / pTop) * (H - pad.top - pad.bottom);
+        const xAt = (t, p) => xBase(t) + skew * Math.log(pBottom / p) / Math.log(pBottom / pTop);
+        const make = (name, attrs = {}) => { const el = document.createElementNS(ns, name); Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k, v)); return el; };
+        svg.replaceChildren();
+        const frame = make('rect', { x: pad.left, y: pad.top, width: W-pad.left-pad.right, height: H-pad.top-pad.bottom, fill: 'rgba(2,9,26,.42)', stroke: 'rgba(157,178,202,.35)' }); svg.append(frame);
+        const clip = make('clipPath', {id:'plot-bounds'});
+        clip.append(make('rect',{x:pad.left,y:pad.top,width:W-pad.left-pad.right,height:H-pad.top-pad.bottom}));
+        const defs=make('defs'); defs.append(clip); svg.append(defs);
+        const plot = make('g',{'clip-path':'url(#plot-bounds)'});
+        svg.append(plot);
+        const pressureTicks = [1050,1000,925,850,700,600,500,400,300,250,200,150,100].filter(p=>p<=pBottom);
+        pressureTicks.forEach(p => { const y=yAt(p); plot.append(make('line',{class:'gridline',x1:pad.left,y1:y,x2:W-pad.right,y2:y})); const t=make('text',{class:'axis-label',x:pad.left-12,y:y+4,'text-anchor':'end'}); t.textContent=String(p);svg.append(t); });
+        for(let temp=-130;temp<=tMax;temp+=10){const x1=xAt(temp,pBottom),x2=xAt(temp,pTop);plot.append(make('line',{class:temp===0?'zero-line':'isotherm',x1,y1:yAt(pBottom),x2,y2:yAt(pTop)}));if(temp<tMin)continue;const label=make('text',{class:'axis-label',x:xBase(temp),y:H-39,'text-anchor':'middle'});label.textContent=`${temp}°`;svg.append(label);}
+        const xTitle=make('text',{class:'axis-label',x:(pad.left+W-pad.right)/2,y:H-14,'text-anchor':'middle'});
+        xTitle.textContent='Temperature (°C)'; svg.append(xTitle);
+        const yTitle=make('text',{class:'axis-label',x:18,y:H/2,transform:`rotate(-90 18 ${H/2})`,'text-anchor':'middle'});yTitle.textContent='Pressure (hPa)';svg.append(yTitle);
+        // Dry adiabats and saturation mixing-ratio curves share the same transform.
+        const gridPath = fn => Array.from({length:121},(_,i)=>{const p=pBottom*(pTop/pBottom)**(i/120);return `${i?'L':'M'}${xAt(fn(p),p).toFixed(2)},${yAt(p).toFixed(2)}`;}).join(' ');
+        for(let theta=240;theta<=440;theta+=10) plot.append(make('path',{d:gridPath(p=>theta*(p/1000)**0.2854-273.15),fill:'none',stroke:'#c5a16b','stroke-opacity':'.28','stroke-width':'0.8'}));
+        for(const r of [0.1,0.2,0.4,1,2,4,8,12,16,24]) plot.append(make('path',{d:gridPath(p=>{const w=r/1000,e=p*w/(0.622+w),l=Math.log(e/6.112);return 243.5*l/(17.67-l);}),fill:'none',stroke:'#63d6a5','stroke-opacity':'.25','stroke-width':'0.8','stroke-dasharray':'3 4'}));
+        for(let start=-20;start<=50;start+=10){let t=start,prev=pBottom;const d=Array.from({length:121},(_,i)=>{const p=pBottom*(pTop/pBottom)**(i/120);if(i){const mid=(p+prev)/2; const tv=virtualTemperature(t,saturationMixingRatio(t,mid))+273.15; t-=moistLapse(t,mid)*(-287.05*tv/9.80665*Math.log(p/prev));}prev=p;return `${i?'L':'M'}${xAt(t,p).toFixed(2)},${yAt(p).toFixed(2)}`;}).join(' ');plot.append(make('path',{d,fill:'none',stroke:'#54b4ff','stroke-opacity':'.24','stroke-width':'0.8','stroke-dasharray':'5 3'}));}
+        const pathFor = points => points.filter(p=>finite(p.temperature)&&p.pressure>=pTop&&p.pressure<=pBottom).map((p,i)=>`${i?'L':'M'}${xAt(p.temperature,p.pressure).toFixed(1)},${yAt(p.pressure).toFixed(1)}`).join(' ');
+        for(let i=0;i<profile.length-1;i++){
+          const a=indices.rows[i],b=indices.rows[i+1];
+          const pa=profile[i],pb=profile[i+1];
+          const d0 = a.parcelT-pa.temperature, d1 = b.parcelT-pb.temperature;
+          const cuts = d0*d1 < 0 ? [0,d0/(d0-d1),1] : [0,1];
+          function vertex(f, start, end) {
+            const p = pa.pressure * (pb.pressure/pa.pressure)**f;
+            return [xAt(start+(end-start)*f,p), yAt(p)].join(',');
+          }
+          for(let j=1;j<cuts.length;j++){
+            const lo=cuts[j-1], hi=cuts[j];
+            const points=[vertex(lo,pa.temperature,pb.temperature),vertex(hi,pa.temperature,pb.temperature),
+              vertex(hi,a.parcelT,b.parcelT),vertex(lo,a.parcelT,b.parcelT)].join(' ');
+            plot.append(make('polygon',{points,class:d0+(d1-d0)*(lo+hi)/2>0?'cape-fill':'cin-fill'}));
+          }
+        }
+        plot.append(make('path',{class:'temperature',d:pathFor(profile)}));
+        plot.append(make('path',{class:'dewpoint',d:pathFor(profile.map(p=>({pressure:p.pressure,temperature:p.dewpoint})))}));
+        plot.append(make('path',{class:'parcel',d:pathFor(parcel.points)}));
+        let lastBarbY=-Infinity;
+        for (const level of [...profile].reverse()) {
+          if(level.pressure<pTop||level.pressure>pBottom||yAt(level.pressure)-lastBarbY<26)continue;
+          if (!finite(level.windSpeed) || !finite(level.windDirection)) continue;
+          lastBarbY=yAt(level.pressure);
+          const g=make('g',{transform:`translate(${W-pad.right+56} ${yAt(level.pressure)}) rotate(${level.windDirection})`,stroke:'currentColor',fill:'currentColor'});
+          let knots=5*Math.round(level.windSpeed*1.94384/5);
+          if (!knots) g.append(make('circle',{r:2.5,fill:'none'}));
+          else {
+            g.append(make('line',{x1:0,y1:0,x2:0,y2:-20}));
+            let y=-20;
+            while(knots>=50){g.append(make('polygon',{points:`0,${y} 8,${y} 0,${y+4}`}));knots-=50;y+=5;}
+            while(knots>=10){g.append(make('line',{x1:0,y1:y,x2:8,y2:y-4}));knots-=10;y+=3;}
+            if(knots)g.append(make('line',{x1:0,y1:y+1,x2:4,y2:y-1}));
+          }
+          svg.append(g);
+        }
+        const windLabel=make('text',{class:'axis-label',x:W-pad.right+56,y:15,'text-anchor':'middle'});windLabel.textContent='Wind (kt)';svg.append(windLabel);
+        const markers=[['LCL',parcel.lclPressure],['LFC',indices.lfcPressure],['EL',indices.elPressure]];
+        markers.forEach(([label,p])=>{if(!p||p<pTop||p>pBottom)return;const y=yAt(p);svg.append(make('line',{x1:pad.left,y1:y,x2:W-pad.right,y2:y,stroke:'rgba(255,209,102,.4)','stroke-dasharray':'3 5'}));const text=make('text',{class:'chart-label',x:W-pad.right-5,y:y-4,'text-anchor':'end'});text.textContent=`${label} ${Math.round(p)} hPa`;svg.append(text);});
+        svg.setAttribute('aria-label',`Skew-T diagram for ${location} at ${time}: temperature, dew point, and parcel profile.`);
+        document.getElementById('chart-caption').textContent=`${location.toUpperCase()} · ${new Date(time).toLocaleString()}`;
+      }
+      function renderWinds(profile) {
+        const rows=profile.filter(p=>finite(p.windSpeed)&&finite(p.windDirection));
+        const host=document.getElementById('wind-content');
+        if(!rows.length){host.textContent='Wind data was not available for these levels.';return;}
+        const table=document.createElement('table');table.className='wind-table';
+        const thead=document.createElement('thead');thead.innerHTML='<tr><th>Pressure</th><th>Wind</th><th>Direction</th></tr>';table.append(thead);
+        const tbody=document.createElement('tbody');
+        rows.forEach(p=>{const tr=document.createElement('tr');[`${p.pressure} hPa`,`${p.windSpeed.toFixed(1)} m/s`,`${Math.round(p.windDirection)}°`].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});tbody.append(tr);});
+        table.append(tbody);host.replaceChildren(table);
+      }
+      function getValue(hourly, variable, index) {
+        const values=hourly[variable]; const value=values?.[index]; return value==null?null:Number(value);
+      }
+      function profileAt(hourly,index,elevation) {
+        const ps=getValue(hourly,"surface_pressure",index);
+        const surface={pressure:ps,temperature:getValue(hourly,"temperature_2m",index),dewpoint:getValue(hourly,"dew_point_2m",index),windSpeed:getValue(hourly,"wind_speed_10m",index),windDirection:getValue(hourly,"wind_direction_10m",index),height:0};
+        const profile=levels.map(p=>{
+          const suffix=`${p}hPa`;
+          const temperature=getValue(hourly,`temperature_${suffix}`,index);
+          const rh=getValue(hourly,`relative_humidity_${suffix}`,index);
+          const dewpoint=getValue(hourly,`dew_point_${suffix}`,index);
+          const windSpeed=getValue(hourly,`wind_speed_${suffix}`,index);
+          const windDirection=getValue(hourly,`wind_direction_${suffix}`,index);
+          return {pressure:p,temperature,dewpoint:finite(dewpoint)?dewpoint:(finite(temperature)&&finite(rh)?dewpointFromRh(temperature,rh):null),windSpeed,windDirection,height:finite(elevation)&&finite(getValue(hourly,`geopotential_height_${suffix}`,index))?getValue(hourly,`geopotential_height_${suffix}`,index)-elevation:null};
+        }).filter(p=>finite(p.temperature)&&finite(p.dewpoint)).sort((a,b)=>b.pressure-a.pressure);
+        if(![surface.pressure,surface.temperature,surface.dewpoint].every(finite)) throw new Error("Surface fields unavailable; cannot calculate surface-based indices.");
+        return [surface,...profile.filter(p=>p.pressure<ps && (!finite(p.height)||p.height>0))];
+      }
+
+      // Height interpolation and trapezoidal height-weighted means.
+      const KT=1.943844;
+      function windAt(w,z){
+        for(let i=0;i<w.length;i++){
+          const b=w[i]; if(b.z===z)return b;
+          if(i && w[i-1].z<z && b.z>z){const a=w[i-1],f=(z-a.z)/(b.z-a.z);return {z,u:a.u+f*(b.u-a.u),v:a.v+f*(b.v-a.v)};}
+        } return null;
+      }
+      function layer(w,lo,hi){const a=windAt(w,lo),b=windAt(w,hi);return a&&b?[a,...w.filter(p=>p.z>lo&&p.z<hi),b]:null;}
+      function mean(w,lo,hi){const l=layer(w,lo,hi);if(!l)return null;let u=0,v=0;for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],dz=b.z-a.z;u+=(a.u+b.u)*dz/2;v+=(a.v+b.v)*dz/2;}return {u:u/(hi-lo),v:v/(hi-lo)};}
+      function shear(w,z){const a=windAt(w,0),b=windAt(w,z);return a&&b?Math.hypot(b.u-a.u,b.v-a.v):null;}
+      function motions(w){const m=mean(w,0,6000),a=mean(w,0,500),b=mean(w,5500,6000);if(!m||!a||!b)return null;const du=b.u-a.u,dv=b.v-a.v,d=Math.hypot(du,dv);if(d<0.01)return null;return {rm:{u:m.u+7.5*dv/d,v:m.v-7.5*du/d},lm:{u:m.u-7.5*dv/d,v:m.v+7.5*du/d}};}
+      function helicity(w,z,c){const l=layer(w,0,z);if(!l||!c)return null;let total=0;for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i];total+=(b.u-c.u)*(a.v-c.v)-(a.u-c.u)*(b.v-c.v);}return total;}
+      function renderSevere(profile,parcel,indices){
+        const w=profile.filter(p=>[p.height,p.windSpeed,p.windDirection].every(finite)&&p.height>=0).map(p=>({z:p.height,u:-p.windSpeed*Math.sin(p.windDirection*Math.PI/180),v:-p.windSpeed*Math.cos(p.windDirection*Math.PI/180)})).sort((a,b)=>a.z-b.z).filter((p,i,a)=>!i||p.z>a[i-1].z);
+        const m=motions(w),s1=shear(w,1000),s3=shear(w,3000),s6=shear(w,6000),h1=helicity(w,1000,m?.rm),h3=helicity(w,3000,m?.rm);
+        for(const [id,n] of [['shear1',s1],['shear3',s3],['shear6',s6]])setMetric(id,n===null?null:n*KT);
+        setMetric('srh1',h1);setMetric('srh3',h3);
+        for(const id of ['rm','lm']){const c=m?.[id];document.getElementById(id).textContent=c?`${Math.round((Math.atan2(c.u,c.v)*180/Math.PI+360)%360)}° / ${Math.round(Math.hypot(c.u,c.v)*KT)} kt`:'—';}
+        const dec=(id,n)=>document.getElementById(id).textContent=finite(n)?n.toFixed(2):'—';
+        dec('ehi1',h1===null?null:indices.cape*h1/160000);dec('ehi3',h3===null?null:indices.cape*h3/160000);
+        const lcl=parcel.lclPressure===profile[0].pressure?0:(profile.every(p=>finite(p.height))&&parcel.lclPressure>=profile.at(-1).pressure?interpolateAtPressure(profile,parcel.lclPressure,'height'):null);
+        dec('stp',s6===null||h1===null||!finite(lcl)?null:(indices.cape/1500)*(Math.max(0,h1)/150)*clamp((2000-lcl)/1000,0,1)*(s6<12.5?0:Math.min(1.5,s6/20)));
+        document.getElementById('severe-note').textContent='SRH is signed and uses the Bunkers right mover. Fixed-layer STP uses SBCAPE, surface LCL, 0–1 km SRH and 0–6 km shear. Sparse model levels and approximate CAPE limit accuracy; missing layers show —. Not a tornado probability.';
+        drawHodo(w,m);
+      }
+      function drawHodo(w,m){
+        const svg=document.getElementById('hodo');svg.replaceChildren();const ns='http://www.w3.org/2000/svg';
+        const add=(tag,attrs,txt)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;svg.append(e);return e;};
+        const pts=w.filter(p=>p.z<=9000);const top=windAt(w,9000);if(top&&!pts.some(p=>p.z===9000))pts.push(top);
+        const all=[...pts,...(m?[m.rm,m.lm]:[])];const limit=Math.max(40,Math.ceil(Math.max(0,...all.map(p=>Math.hypot(p.u,p.v)*KT))/20)*20);const step=limit>100?40:20;const scale=180/limit;const x=p=>220+p.u*KT*scale,y=p=>220-p.v*KT*scale;
+        for(let r=step;r<=limit;r+=step){add('circle',{cx:220,cy:220,r:r*scale,fill:'none',stroke:'#46617b','stroke-dasharray':'3 4'});add('text',{x:224+r*scale,y:215,class:'axis-label'},r);}
+        add('path',{d:'M25 220H415 M220 25V415',stroke:'#46617b',fill:'none'});for(const [a,b,t] of [[420,224,'E'],[12,224,'W'],[216,18,'N'],[216,433,'S']])add('text',{x:a,y:b,class:'axis-label'},t);
+        for(const [lo,hi,color] of [[0,1000,'#ff707a'],[1000,3000,'#63d6a5'],[3000,6000,'#54b4ff'],[6000,9000,'#c4a3ff']]){const last=w.at(-1)?.z;if(!finite(last)||last<=lo)continue;const l=layer(w,lo,Math.min(hi,last));if(!l)continue;add('polyline',{points:l.map(p=>`${x(p)},${y(p)}`).join(' '),fill:'none',stroke:color,'stroke-width':3,'stroke-linejoin':'round'});}
+        for(const z of [0,1000,3000,6000,9000]){const p=windAt(w,z);if(!p)continue;add('circle',{cx:x(p),cy:y(p),r:3,fill:'#fff'});add('text',{x:x(p)+6,y:y(p)-6,class:'axis-label'},z===0?'SFC':`${z/1000} km`);}
+        if(m)for(const id of ['rm','lm']){const p=m[id];add('circle',{cx:x(p),cy:y(p),r:5,fill:'none',stroke:'#ffd166','stroke-width':2});add('text',{x:x(p)+7,y:y(p)+12,fill:'#ffd166','font-size':11},id.toUpperCase());}
+        if(!pts.length)add('text',{x:220,y:205,'text-anchor':'middle',class:'axis-label'},'Height / wind data unavailable');
+      }
+
+      function renderSelected() {
+        const index=Number(timeSelect.value);
+        if(!profileHours[index])return;
+        const {hourly,time,location,elevation}=profileHours[index];
+        const profile=profileAt(hourly,index,elevation);
+        if(profile.length<5)throw new Error('Not enough valid pressure levels were returned to calculate a profile. Try another location or time.');
+        const parcel=makeParcel(profile);
+        const indices=calculateIndices(profile,parcel);
+        renderMetrics(profile,parcel,indices);
+        drawSkewT(profile,parcel,indices,location,time);
+        renderWinds(profile);
+        renderSevere(profile,parcel,indices);
+        document.getElementById('source-note').textContent=`Open-Meteo pressure-level model profile for ${location} at ${new Date(time).toLocaleString()}. ${profile.length} valid pressure levels plotted; winds are shown where available.`;
+        setStatus(`Profile ready · ${profile.length} levels · ${new Date(time).toLocaleString()}`,'ready');
+      }
+      const commonStations = [
+        ['KGSO','GSO','Greensboro Piedmont Triad International',36.0978,-79.9373],
+        ['KCLT','CLT','Charlotte Douglas International',35.214,-80.9431],
+        ['KCLE','CLE','Cleveland Hopkins International',41.4117,-81.8498],
+        ['KLCH','LCH','Lake Charles Regional',30.1261,-93.2233],
+        ['KMSP','MSP','Minneapolis Saint Paul International',44.882,-93.2218],
+        ['KATL','ATL','Atlanta Hartsfield Jackson International',33.6367,-84.4281],
+        ['KDEN','DEN','Denver International',39.8617,-104.6731],
+        ['KRDU','RDU','Raleigh Durham International',35.8776,-78.7875],
+        ['KDFW','DFW','Dallas Fort Worth International',32.8968,-97.038],
+        ['KOKC','OKC','Oklahoma City Will Rogers',35.3931,-97.6007],
+        ['KJFK','JFK','New York John F Kennedy International',40.6398,-73.7789]
+      ];
+      const stationInput=document.getElementById('station');
+      const stationList=document.getElementById('station-suggestions');
+      commonStations.forEach(([code,short,name])=>{const o=document.createElement('option');o.value=code;o.label=name;stationList.append(o);});
+      let airportPromise;
+      function parseAirportCSV(raw) {
+        const parse=line=>Array.from(line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g),m=>(m[1]??m[2]).replace(/""/g,'"'));
+        const lines=raw.trim().split(/\r?\n/),header=parse(lines.shift());
+        const idx=k=>header.indexOf(k);
+        return lines.map(parse).filter(r=>['large_airport','medium_airport','small_airport','seaplane_base','heliport'].includes(r[idx('type')])).map(r=>({codes:[r[idx('ident')],r[idx('icao_code')],r[idx('gps_code')],r[idx('iata_code')]].filter(Boolean),name:r[idx('name')],latitude:Number(r[idx('latitude_deg')]),longitude:Number(r[idx('longitude_deg')])})).filter(r=>Number.isFinite(r.latitude)&&Number.isFinite(r.longitude));
+      }
+      async function airportCatalog(){
+        if(!airportPromise) airportPromise=fetch('https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv').then(r=>{if(!r.ok)throw Error('Airport directory unavailable');return r.text();}).then(parseAirportCSV).catch(e=>{airportPromise=null;throw e;});
+        return airportPromise;
+      }
+      async function resolveStation(query){
+        const q=query.trim(), code=q.toUpperCase();
+        if(!q)throw Error('Enter a station identifier or name.');
+        const local=commonStations.find(r=>r[0]===code||r[1]===code||r[2].toUpperCase()===code);
+        if(local)return {latitude:local[3],longitude:local[4],location:`${local[0]} · ${local[2]}`};
+        let airports=[];
+        try{airports=await airportCatalog();}catch(e){if(/^[A-Z0-9]{3,4}$/.test(code)&&!q.includes(' '))throw Error('Airport directory unavailable. Try again or enter the full city name.');}
+        const matches=airports.filter(r=>r.codes.includes(code)||r.name.toUpperCase()===code);
+        if(matches.length===1){const r=matches[0];return {...r,location:`${r.codes[0]} · ${r.name}`};}
+        if(matches.length>1)throw Error('Multiple stations match. Enter the full ICAO identifier.');
+        if(/^[A-Z0-9]{3,4}$/.test(q))throw Error('Station identifier not found. Check the ICAO code or enter a city name.');
+        const response=await fetch('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:q,count:'5',language:'en',format:'json'}));
+        if(!response.ok)throw Error('Location lookup unavailable. Try again.');
+        const data=await response.json();
+        if(!data.results?.length)throw Error('Station or city not found. Try an ICAO identifier.');
+        const r=data.results[0];return {latitude:r.latitude,longitude:r.longitude,location:[r.name,r.admin1,r.country].filter(Boolean).join(', ')};
+      }
+      async function loadProfile(event) {
+        event.preventDefault();
+        button.disabled=true;button.textContent='Loading…';setStatus('Requesting pressure-level weather data…','loading');
+        try {
+          setStatus('Resolving station coordinates…','loading');
+          const {latitude,longitude,location}=await resolveStation(stationInput.value);
+          setStatus(`Station resolved: ${location}. Requesting forecast profile…`,'loading');
+          const variableNames=["surface_pressure","temperature_2m","dew_point_2m","wind_speed_10m","wind_direction_10m"];
+          levels.forEach(p=>['temperature','relative_humidity','wind_speed','wind_direction','geopotential_height'].forEach(v=>variableNames.push(`${v}_${p}hPa`)));
+          const params=new URLSearchParams({latitude:String(latitude),longitude:String(longitude),hourly:variableNames.join(','),forecast_days:'7',timezone:'GMT',wind_speed_unit:'ms'});
+          const response=await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+          if(!response.ok)throw new Error('Weather service returned an error. Please try again shortly.');
+          const data=await response.json();
+          if(!data.hourly?.time?.length)throw new Error('No pressure-level profile data was returned for those coordinates.');
+          profileHours=data.hourly.time.map((time,index)=>({hourly:data.hourly,time:time+"Z",location,index,elevation:data.elevation}));
+          timeSelect.replaceChildren();
+          profileHours.forEach((item,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=new Date(item.time).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});timeSelect.append(option);});
+          const now=Date.now();let nearest=0;for(let i=0;i<profileHours.length;i++){if(new Date(profileHours[i].time).getTime()>=now){nearest=i;break;}}
+          timeSelect.value=String(nearest);timeSelect.disabled=false;renderSelected();
+        } catch(error) { setStatus(error.message||'Unable to load the profile. Check your connection and try again.','error'); }
+        finally {button.disabled=false;button.textContent='Refresh profile';}
+      }
+      form.addEventListener('submit',loadProfile);
+      timeSelect.addEventListener('change',()=>{try{renderSelected();}catch(error){setStatus(error.message,'error');}});
+    })();
+  </script>
+</body>
+</html>
