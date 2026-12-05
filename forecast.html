@@ -159,8 +159,8 @@
       <section class="guidance" aria-label="Publishing guidance">
         <article class="guide-card">
           <h2>Publish a discussion</h2>
-          <p>This site is a static HTML page, so new discussions are added to the <code>forecastDiscussions</code> list in this page's script and published with a site update. Posts are displayed newest first and can be filtered by region.</p>
-          <a class="contact-link" href="mailto:hello@metlab.us?subject=MetLabs%20Forecast%20Discussion">Contact MetLabs about a forecast ↗</a>
+          <p>Authorized MetLabs administrators can publish discussions from the staff portal. Posts are displayed newest first and can be filtered by region.</p>
+          <a class="contact-link" href="admin.html">Staff portal ↗</a>
         </article>
         <article class="guide-card">
           <h2>Suggested discussion outline</h2>
@@ -186,7 +186,8 @@
     </footer>
   </div>
 
-  <script>
+  <script type="module">
+    import { db } from "./backend.js";
     // Add each published forecast discussion here, then commit and deploy the page.
     // Keep bodyHtml to trusted, authored HTML only; this static page has no publishing backend.
     // Example shape:
@@ -256,13 +257,20 @@
             <div><p class="region-name">${escapeHtml(item.region)}</p><h3>${escapeHtml(item.title)}</h3></div>
             <span class="confidence">${escapeHtml(item.confidence || 'Confidence not specified')}</span>
           </div>
-          <p class="meta"><span>Issued ${escapeHtml(item.issued || 'Time not specified')}</span><span>Valid ${escapeHtml(item.valid || 'Period not specified')}</span></p>
-          <div class="discussion-body"><p><strong>Synopsis:</strong> ${escapeHtml(item.synopsis || '')}</p>${item.bodyHtml || ''}</div>`;
+          <p class="meta"><span>Issued ${escapeHtml(item.issued || 'Time not specified')}</span><span>Valid ${escapeHtml(item.valid || 'Period not specified')}</span><span>Forecaster: ${escapeHtml(item.forecaster || 'MetLabs')}</span></p>
+          <div class="discussion-body"><p><strong>Synopsis:</strong> ${escapeHtml(item.synopsis || '')}</p><p style="white-space:pre-wrap">${escapeHtml(item.body || '')}</p></div>`;
         discussionList.append(article);
       });
     }
 
     renderDiscussions();
+    try {
+      if (!db) throw new Error('Publishing backend not configured');
+      const {data,error} = await db.from('discussions').select('*').order('issued_at',{ascending:false});
+      if(error) throw error;
+      forecastDiscussions.push(...data.map(x=>({...x,sortDate:x.issued_at,issued:new Date(x.issued_at).toISOString().replace('T',' ').slice(0,16)+' UTC'})));
+      renderDiscussions();
+    } catch(e) { countLabel.textContent = 'Discussions unavailable'; document.getElementById('empty-title').textContent='Unable to load discussions'; document.getElementById('empty-copy').textContent='Please check back later.'; }
   </script>
 </body>
 </html>
