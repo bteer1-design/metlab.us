@@ -152,6 +152,22 @@
       letter-spacing: 2px;
       text-transform: uppercase;
     }
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      margin-top: 16px;
+      padding: 12px 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--white);
+      background: rgba(35, 149, 255, .08);
+      font-weight: 800;
+      transition: border-color .2s, background .2s, transform .2s;
+    }
+    .social-link:hover { border-color: var(--blue-bright); background: rgba(35, 149, 255, .18); transform: translateY(-2px); }
+    .instagram-icon { width: 18px; height: 18px; flex: none; }
     footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 26px 38px; color: var(--muted); font-size: 13px; }
     .footer-meta { display: flex; align-items: center; gap: 22px; }
 
@@ -227,11 +243,21 @@
           <span class="feature-tag">02 / Analytics</span>
           <h2 id="analytics-title">Turn conditions into insight.</h2>
         </div>
-        <p>Explore local weather metrics, six hourly trend charts, and a seven-day forecast on the <a href="analytics.html" style="color: var(--blue-bright); text-decoration: underline;">Analytics dashboard</a>.</p>
+        <p>Explore local weather metrics, six hourly trend charts, and a seven-day forecast on the <a href="analytics.html" style="color: var(--blue-bright); text-decoration: underline;">Analytics page</a>.</p>
       </section>
 
       <section class="about" id="about">
-        <h2>Forecast with clarity.</h2>
+        <div>
+          <h2>Forecast with clarity.</h2>
+          <a class="social-link" href="https://www.instagram.com/met.labs.us/" target="_blank" rel="noopener noreferrer" aria-label="Follow MetLabs on Instagram">
+            <svg class="instagram-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+            </svg>
+            Follow @met.labs.us
+          </a>
+        </div>
         <p>We combine atmospheric science, precision engineering, and modern technology to help teams understand complex conditions and act with confidence.</p>
       </section>
     </main>
@@ -249,4 +275,3 @@
   </div>
 </body>
 </html>
-
