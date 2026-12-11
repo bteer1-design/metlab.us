@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather Radar | MetLabs</title>
+<link rel="stylesheet" href="radar-assets/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#041322;color:#f6faff;font:16px Arial,Helvetica,sans-serif}
+header,main{max-width:1440px;margin:auto}header,nav,.heading,.tools,.brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header{min-height:82px;border-bottom:1px solid #234054;padding:16px clamp(16px,3vw,40px);justify-content:space-between}
+a{color:#a8cbed}.brand,nav a{text-decoration:none;font-weight:bold}.brand{gap:10px;color:white;font-size:20px}.brand img{width:48px;height:48px}nav{font-size:14px}nav a[aria-current]{color:white;border-bottom:2px solid #289cf9;padding-bottom:4px}
+main{padding:clamp(16px,3vw,40px)}.heading{justify-content:space-between;margin-bottom:20px}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.05em;margin:0}p{color:#b1c7db;margin:7px 0}.panel{border:1px solid #30495d;border-radius:12px;overflow:hidden;background:#0c2033}
+#map{height:clamp(330px,65vh,780px);background:#b6bec6}.tools{padding:16px;justify-content:space-between}.tools label{display:flex;align-items:center;gap:8px}select{padding:9px;background:#102d44;border:1px solid #4b6c85;border-radius:6px;color:white;font:inherit}input{max-width:130px;accent-color:#48aaff}
+#status{font-size:14px;color:#d1e5f8}footer{margin-top:14px;font-size:14px}.leaflet-control-attribution a{color:#12577a}
+
+#workspace{display:grid;gap:14px}.point-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:12px}
+.point-header h2{margin:0;font-size:20px}.point-header p{font-size:14px}.point-frame{width:100%;height:66vh;border:0;background:#061322;display:block}
+button.point-action{border:1px solid #52758d;background:#112e45;color:white;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}
+#map.picking-sounding { cursor: crosshair; }
+#map.picking-sounding .leaflet-alert-polygons-pane path,
+#map.picking-sounding .station-dot { pointer-events: none; }
+#sounding-tip { position: absolute; top: 65px; right: 16px; z-index: 1050; max-width: calc(100% - 80px); color: white; background: #172c3e; border-radius: 6px; padding: 8px 12px; pointer-events: none; }
+.point-action[aria-pressed="true"] { background: #1263a2; border-color: #76c7ff; }
+#map .alert-popup .leaflet-popup-content-wrapper,
+#map .alert-popup .leaflet-popup-tip {
+  background: #0c2033;
+  color: #f3f7fc;
+  border: 1px solid #3b5b75;
+  box-shadow: 0 8px 24px #06132266;
+}
+#map .alert-popup .leaflet-popup-content-wrapper { border-radius: 10px; }
+#map .alert-popup .leaflet-popup-content {
+  margin: 14px 34px 14px 15px;
+  scrollbar-color: #50718a #102d44;
+  scrollbar-width: thin;
+}
+#map .alert-popup .leaflet-popup-scrolled { border-color: #30495d; }
+#map .alert-popup .leaflet-popup-close-button {
+  top: 7px;
+  right: 7px;
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  border: 1px solid #48657d;
+  border-radius: 6px;
+  background: #172c3e;
+  color: #d1e7f8;
+}
+#map .alert-popup .leaflet-popup-close-button:hover { background: #275273; color: #fff; }
+#map .alert-popup .leaflet-popup-close-button:focus-visible { outline: 2px solid #76c7ff; }
+.alert-details article { border-left: 3px solid var(--alert-accent); padding-left: 10px; }
+.alert-details article + article { margin-top: 16px; }
+.alert-details .watch { --alert-accent: #ffc15a; }
+.alert-details .warning { --alert-accent: #ff8087; }
+.alert-details h3 { margin: 0 0 6px; color: var(--alert-accent); font: 700 16px/1.3 Arial, sans-serif; }
+.alert-details p { color: #e1edf8; white-space: pre-line; margin: 0 0 8px; font: 14px/1.5 Arial, sans-serif; }
+.alert-details .alert-meta { color: #abcce5; font-size: 13px; }
+.alert-details p:last-child { margin-bottom: 0; }
+@media(min-width:920px){#workspace.has-point{grid-template-columns:minmax(0,1.3fr) minmax(350px,1fr);align-items:start}}
+
+#workspace > .panel { min-width: 0; }
+.radar-header { container: radar / inline-size; border-bottom: 1px solid #30495d; }
+.mode-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px 28px;
+  padding: 18px 22px;
+}
+.sources, .products, .mode-buttons { display: flex; align-items: center; }
+.sources { gap: 18px; }
+.mode-buttons { gap: 6px; }
+.mode-buttons button {
+  min-height: 42px;
+  padding: 0 18px;
+  font: 600 15px Arial, sans-serif;
+  color: #c6daeb;
+  background: #132e43;
+  border: 1px solid #48657d;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mode-buttons button:hover { border-color: #76c7ff; }
+.mode-buttons button[aria-pressed=true] { background: #1263a2; border-color: #76c7ff; color: white; }
+#site-label, #srv-tilt { color: #b9d4e8; font-size: 14px; white-space: nowrap; }
+.products { gap: 20px; }
+.products label:not([hidden]) { display: flex; align-items: center; gap: 10px; min-width: 0; color: #bdd1e2; }
+.products select { height: 42px; color: white; min-width: 0; }
+#product { width: 240px; }
+#legend {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid #294158;
+  padding-top: 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#legend:has(a) { grid-column: auto; border: none; padding: 0; }
+#legend a { color: #91d3ff; white-space: nowrap; }
+.legend-scale { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; flex: 1; }
+.legend-scale span { text-align: center; padding-top: 5px; font-size: 13px; }
+@container radar (min-width: 1060px) {
+  .mode-bar:has(#legend a) { grid-template-columns: 1fr auto auto; }
+}
+@container radar (max-width: 1059px) {
+  #legend:has(a) { grid-column: 1 / -1; }
+}
+@container radar (max-width: 919px) {
+  .mode-bar { grid-template-columns: minmax(0,1fr); padding: 16px; }
+  .sources { justify-content: space-between; }
+  .products { gap: 14px; }
+  .products label:first-child { flex: 1; }
+  #product { width: 100%; }
+  .products label:not([hidden]) { flex-direction: column; align-items: stretch; gap: 6px; }
+  #srv-tilt { align-self: end; line-height: 42px; }
+}
+@container radar (max-width: 539px) {
+  .mode-bar { padding: 14px; gap: 14px; }
+  .sources { flex-wrap: wrap; gap: 10px; }
+  .mode-buttons button { padding: 0 12px; font-size: 14px; }
+  .legend-scale:has(span:nth-child(10)) { grid-auto-flow: row; grid-template-columns: repeat(8,1fr); row-gap: 12px; }
+  #legend { flex-direction: column; align-items: stretch; gap: 8px; }
+}
+@container radar (max-width: 419px) {
+  .products { flex-direction: column; align-items: stretch; gap: 10px; }
+  #srv-tilt { align-self: start; line-height: 1.4; }
+  .legend-scale span { font-size: 12px; }
+}
+/* Apply the gray treatment only to street tiles so radar colors stay calibrated. */
+#map .street-basemap .leaflet-tile {
+  filter: grayscale(96%) sepia(9%) hue-rotate(165deg) contrast(1.2) brightness(.82);
+}
+#map .leaflet-control-zoom {
+  margin: 16px;
+  border: 1px solid #44596b;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px #10203033;
+}
+#map .leaflet-control-zoom a {
+  background: #172c3e;
+  color: #f3f7fc;
+  border-color: #465a6c;
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+}
+#map .leaflet-control-zoom a:hover { background: #275273; }
+#map .leaflet-control-zoom .leaflet-disabled { color: #869bab; }
+#map .leaflet-control-attribution {
+  background: rgb(242 246 249 / 90%);
+  color: #384a58;
+  border-top-left-radius: 5px;
+  padding: 3px 8px;
+}
+.station-dot{background:transparent;border:0;display:grid;place-items:center}
+.station-dot::after{content:'';width:10px;height:10px;border:2px solid white;border-radius:50%;background:#174365;box-shadow:0 0 0 1px #13283d}
+.station-dot.chosen::after{background:#ffbf46;width:14px;height:14px;border-color:#102537}
+
+.mode-bar label,.playback label{font-size:14px}
+.mode-bar select{max-width:100%}
+.playback{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid #30495d}
+.playback button{font-size:14px;padding:9px 12px}
+.playback button:disabled{opacity:.55;cursor:default}
+#timeline{max-width:none;flex:1;min-width:110px;accent-color:#48aaff}
+#scan-time{font:14px monospace;color:#92d5ff}
+
+.map-stage { position: relative; isolation: isolate; }
+.overlay-controls { position: absolute; top: 16px; right: 16px; z-index: 1100; font-size: 14px; }
+.overlay-controls summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  border: 1px solid #48657d;
+  border-radius: 7px;
+  background: #172c3e;
+  color: #e4f3ff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px #10203055;
+}
+.overlay-controls[open] summary { border-color: #76c7ff; }
+.overlay-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(280px, calc(100vw - 72px));
+  max-height: 255px;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #48657d;
+  border-radius: 8px;
+  background: #0c2033;
+  box-shadow: 0 6px 20px #06132266;
+}
+.overlay-options { display: grid; gap: 12px; }
+.overlay-options label { display: flex; align-items: center; gap: 7px; }
+.overlay-status { margin: 0; color: #c4d7e7; font-size: 13px; }
+.overlay-status:not(:empty) { margin-top: 8px; }
+#outlook-legend { display: flex; gap: 6px; flex-wrap: wrap; }
+#outlook-legend span { border-left: 5px solid; background: #18334a; padding: 4px 7px; font-size: 12px; }
+</style>
+</head><body>
+<header><a class="brand" href="index.html"><img alt="" src="Met%20Labs%20Storm%20Cloud%20Logo.webp">METLABS</a>
+<nav aria-label="Main navigation"><a href="radar.html" aria-current="page">Radar</a><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics-fixed (1).html">Thermodynamics</a></nav></header>
+<main><div class="heading"><div><h1>Weather radar</h1><p>Weather radar products · Contiguous United States</p></div>
+<label>Map view <select id="region"><option>Charlotte</option><option>Carolinas</option><option>Contiguous U.S.</option></select></label></div>
+<div id="workspace"><section class="panel" aria-label="Interactive radar"><div class="radar-header">
+<div class="mode-bar">
+<div class="sources">
+<div class="mode-buttons" role="group" aria-label="Radar source">
+<button type="button" id="mrms-mode" aria-pressed="true">MRMS</button>
+<button type="button" id="site-mode" aria-pressed="false">Radar Sites</button>
+</div>
+<span id="site-label">National mosaic</span>
+</div>
+<div class="products">
+<label>Product <select id="product"></select></label>
+<label id="tilt-control" hidden>Tilt <select id="tilt"><option value="0">Lowest (~0.5°)</option><option value="A">0.9°</option><option value="1">1.3–1.5°</option><option value="B">1.8°</option><option value="2">2.4–2.5°</option><option value="3">3.1–3.5°</option></select></label>
+<span id="srv-tilt" hidden>N0S · 0.5°</span>
+</div>
+<div id="legend"></div>
+</div>
+</div>
+<div class="map-stage">
+<div id="map" aria-label="Weather radar map"></div>
+<div id="sounding-tip" role="status" hidden></div>
+<details class="overlay-controls">
+  <summary>Overlays</summary>
+  <div class="overlay-menu">
+  <div class="overlay-options">
+    <label><input type="checkbox" id="show-watches"> NWS watches</label>
+    <label><input type="checkbox" id="show-warnings"> NWS warnings</label>
+    <label>SPC outlook <select id="outlook-day">
+      <option value="">Off</option><option value="1">Day 1</option>
+      <option value="2">Day 2</option><option value="3">Day 3</option>
+    </select></label>
+  </div>
+  <p id="alert-status" class="overlay-status" role="status"></p>
+  <p id="outlook-status" class="overlay-status" role="status"></p>
+  <div id="outlook-legend"></div>
+  </div>
+</details>
+</div>
+<div class="playback">
+<label>Loop <select id="loop"><option value="10">10 min</option><option value="15">15 min</option><option value="30" selected>30 min</option></select></label>
+<button id="prev" class="point-action" aria-label="Previous scan">−1</button>
+<button id="play" class="point-action">Play</button>
+<button id="next" class="point-action" aria-label="Next scan">+1</button>
+<input type="range" min="0" max="0" value="0" id="timeline" aria-label="Radar scan">
+<span id="scan-time"></span><button id="latest" class="point-action">Latest</button>
+<button id="refresh" class="point-action">Refresh</button></div>
+<div class="tools"><label>Radar opacity <input id="opacity" type="range" min="0" max="100" value="75"><output for="opacity" id="value">75%</output></label>
+<button type="button" class="point-action" id="point-select" aria-pressed="false">Point sounding</button><span role="status" id="status">Loading radar…</span></div></section>
+<section class="panel" id="point-panel" aria-labelledby="point-title" hidden>
+<div class="point-header"><div><h2 id="point-title">Point sounding</h2><p id="point-location"></p></div><button type="button" class="point-action" id="close-point">Close</button></div>
+<div id="profile-host"></div></section></div>
+<footer>Radar via NOAA/NWS and Iowa Environmental Mesonet · Refreshes every 5 minutes · <a href="https://radar.weather.gov/">Open NWS radar ↗</a></footer>
+</main>
+<script src="radar-assets/stations.js"></script>
+<script src="radar-assets/leaflet.min.js"></script>
+<script src="radar-assets/bzip2.js"></script>
+<script src="radar-assets/level3.js"></script>
+<script src="radar-assets/playback.js"></script>
+<script src="radar-assets/overlays.js"></script>
+<script>
+const statusLine = document.getElementById('status');
+if (!window.L) {
+  statusLine.textContent = 'Map unavailable. Open NWS radar below.';
+} else {
+  const map = L.map('map', {minZoom: 3, maxZoom: 12}).setView([35.23, -80.84], 7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    className: 'street-basemap',
+    detectRetina: true, maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+  const mrmsButton = document.getElementById('mrms-mode');
+  const sitesButton = document.getElementById('site-mode');
+  const siteLabel = document.getElementById('site-label');
+  const markers = L.layerGroup();
+  const siteMarkers = new Map();
+  let sitesMode = false;
+  let selectedSite;
+  const selectSource = radarPlayer(map, statusLine);
+  setupRadarOverlays(map);
+  const overlayMenu = document.querySelector('.overlay-controls');
+  document.addEventListener('pointerdown', event => {
+    if (!overlayMenu.contains(event.target)) overlayMenu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !overlayMenu.open) return;
+    overlayMenu.open = false;
+    overlayMenu.querySelector('summary').focus({preventScroll: true});
+  });
+  function siteIcon(selected) {
+    return L.divIcon({className:'station-dot' + (selected ? ' chosen' : ''), iconSize:[24,24]});
+  }
+  function selectSite(code) {
+    if (selectedSite) siteMarkers.get(selectedSite).setIcon(siteIcon(false)).setZIndexOffset(0);
+    selectedSite = code;
+    siteMarkers.get(code).setIcon(siteIcon(true)).setZIndexOffset(500);
+    siteLabel.textContent = code + ' radar';
+    selectSource(code);
+  }
+  for (const [code, lat, lon] of radarStations) {
+    const site = L.marker([lat,lon], {icon:siteIcon(false), title:code, alt:code, bubblingMouseEvents:false})
+      .bindTooltip(code, {direction:'top'}).on('click', () => selectSite(code)).addTo(markers);
+    siteMarkers.set(code, site);
+  }
+  function setMode(showSites) {
+    sitesMode = showSites;
+    mrmsButton.setAttribute('aria-pressed', String(!showSites));
+    sitesButton.setAttribute('aria-pressed', String(showSites));
+    if (showSites) {
+      markers.addTo(map);
+      const center = map.getCenter();
+      const nearest = radarStations.reduce((best, site) =>
+        center.distanceTo(site.slice(1)) < center.distanceTo(best.slice(1)) ? site : best);
+      selectSite(selectedSite || nearest[0]);
+    } else {
+      markers.remove();
+      siteLabel.textContent = 'National mosaic';
+      selectSource(null);
+    }
+  }
+  mrmsButton.onclick = () => setMode(false);
+  sitesButton.onclick = () => setMode(true);
+  selectSource(null);
+  const panel = document.getElementById('point-panel');
+  const workspace = document.getElementById('workspace');
+  const host = document.getElementById('profile-host');
+  let marker;
+  function selectPoint(position) {
+    const {lat, lng} = position.wrap();
+    if (marker) marker.remove();
+    marker = L.circleMarker(position, {radius: 7, weight: 3, color: 'white', fillColor: '#087be2', fillOpacity: 1, interactive: false}).addTo(map);
+    document.getElementById('point-location').textContent = lat.toFixed(3) + '°, ' + lng.toFixed(3) + '° · Open-Meteo model profile';
+    panel.hidden = false;
+    workspace.classList.add('has-point');
+    map.invalidateSize();
+    const frame = document.createElement('iframe');
+    frame.className = 'point-frame';
+    frame.title = 'Model sounding for selected coordinates';
+    frame.src = 'thermodynamics-fixed%20(1).html?' + new URLSearchParams({lat:lat.toFixed(4), lon:lng.toFixed(4)});
+    host.replaceChildren(frame);
+    if (window.matchMedia('(max-width:919px)').matches) panel.scrollIntoView({block:'start'});
+  }
+  const pointButton = document.getElementById('point-select');
+  const soundingTip = document.getElementById('sounding-tip');
+  let pickingSounding = false;
+  function setSoundingMode(active) {
+    pickingSounding = active;
+    pointButton.setAttribute('aria-pressed', String(active));
+    pointButton.textContent = active ? 'Cancel point selection' : 'Point sounding';
+    soundingTip.hidden = !active;
+    soundingTip.textContent = active ? 'Click or tap the map to select a sounding point.' : '';
+    map.getContainer().classList.toggle('picking-sounding', active);
+    if (active) {
+      map.closePopup();
+      overlayMenu.open = false;
+      map.getContainer().focus();
+    }
+  }
+  pointButton.addEventListener('click', () => setSoundingMode(!pickingSounding));
+  map.on('click', event => {
+    if (!pickingSounding) return;
+    setSoundingMode(false);
+    selectPoint(event.latlng);
+  });
+  map.getContainer().addEventListener('keydown', event => {
+    if (!pickingSounding || event.target !== map.getContainer() || event.key !== 'Enter') return;
+    setSoundingMode(false);
+    selectPoint(map.getCenter());
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !pickingSounding) return;
+    setSoundingMode(false);
+    pointButton.focus();
+  });
+  document.getElementById('close-point').onclick = () => {
+    panel.hidden = true;
+    host.replaceChildren();
+    workspace.classList.remove('has-point');
+    marker.remove();
+    marker = null;
+    map.invalidateSize();
+    setSoundingMode(false);
+    pointButton.focus();
+  };
+  document.getElementById('region').addEventListener('change', event => {
+    switch (event.target.selectedIndex) {
+      case 0: map.setView([35.23, -80.84], 7); break;
+      case 1: map.fitBounds([[32,-84.4],[36.7,-75.3]]); break;
+      case 2: map.fitBounds([[24.5,-125],[49.5,-66.5]]); break;
+    }
+  });
+
+}
+</script></body></html>

@@ -70,13 +70,14 @@
     @media(max-width:950px) { .controls { grid-template-columns:repeat(2,minmax(0,1fr)); } .results { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media(max-width:700px) { nav { padding:16px 20px; gap:12px; } .brand img { width:40px;height:40px; } .brand { font-size:17px; } .navlinks { gap:12px; font-size:11px; } .navlinks a[href="index.html#about"] { display:none; } main { padding:45px 20px 60px; } .wind-wrap { grid-template-columns:1fr; } footer { padding:20px; } }
     @media(max-width:480px) { .brand span { display:none; } .navlinks { gap:9px; } .nav-cta { padding:9px 10px; } .controls { grid-template-columns:1fr; } .help { grid-column:auto; } .results { grid-template-columns:repeat(2,minmax(0,1fr)); } footer { flex-direction:column; align-items:flex-start; } }
+  @media(max-width:780px){nav,.navlinks{flex-wrap:wrap}.navlinks{row-gap:10px}}
   </style>
 </head>
 <body>
   <div class="shell">
     <nav aria-label="Main navigation">
-      <a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" /><span>METLABS</span></a>
-      <div class="navlinks"><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics.html" aria-current="page">Thermodynamics</a><a href="index.html#about">About</a><a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a></div>
+      <a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt="" /><span>METLABS</span></a>
+      <div class="navlinks"><a href="radar.html">Radar</a><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics.html" aria-current="page">Thermodynamics</a><a href="index.html#about">About</a><a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a></div>
     </nav>
     <main>
       <header class="page-heading">
@@ -116,7 +117,7 @@
         <p class="note">Model pressure-level fields are provided by Open-Meteo. This page does not retrieve the University of Wyoming observed sounding archive used by the supplied Python example; a static HTML page cannot reliably query that service directly because of browser cross-origin restrictions. Forecast/model profiles are not observations.</p>
       </section>
     </main>
-    <footer><a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" /><span>METLABS</span></a><span>© 2026 MetLabs. Read the sky. Lead ahead.</span></footer>
+    <footer><a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt="" /><span>METLABS</span></a><span>© 2026 MetLabs. Read the sky. Lead ahead.</span></footer>
   </div>
   <script>
     (() => {

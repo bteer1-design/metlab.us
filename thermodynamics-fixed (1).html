@@ -71,13 +71,20 @@
     @media(max-width:700px) { nav { padding:16px 20px; gap:12px; } .brand img { width:40px;height:40px; } .brand { font-size:17px; } .navlinks { gap:12px; font-size:11px; } .navlinks a[href="index.html#about"] { display:none; } main { padding:45px 20px 60px; } .wind-wrap { grid-template-columns:1fr; } footer { padding:20px; } }
     @media(max-width:480px) { .brand span { display:none; } .navlinks { gap:9px; } .nav-cta { padding:9px 10px; } .controls { grid-template-columns:1fr; } .help { grid-column:auto; } .results { grid-template-columns:repeat(2,minmax(0,1fr)); } footer { flex-direction:column; align-items:flex-start; } }
   .severe-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.severe-layout .results{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.severe-layout .metric{min-height:92px}.hodo-svg{display:block;width:100%;height:auto;max-height:490px}.severe-note{padding:0 18px 16px;color:var(--muted);font-size:12px;line-height:1.6}@media(max-width:850px){.severe-layout{grid-template-columns:1fr}}
-  </style>
+  @media(max-width:780px){nav,.navlinks{flex-wrap:wrap}.navlinks{row-gap:10px}}
+  
+    .point-mode nav,.point-mode footer,.point-mode .page-heading,.point-mode .controls label:first-child,.point-mode .controls .help,.point-mode .note{display:none}
+    .point-mode main{padding:12px}.point-mode .controls{display:flex;align-items:end;flex-wrap:wrap}
+    .point-mode #skewt{min-width:560px}.point-mode #skewt .axis-label,.point-mode #skewt .chart-label{font-size:15px;fill:#d8e6f5}.point-mode .chart-wrap{padding:2px}.point-mode .chart-panel{padding:10px}
+    .point-mode .results{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+    .point-mode .chart-head{flex-wrap:wrap}
+    </style>
 </head>
 <body>
   <div class="shell">
     <nav aria-label="Main navigation">
-      <a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" /><span>METLABS</span></a>
-      <div class="navlinks"><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics.html" aria-current="page">Thermodynamics</a><a href="index.html#about">About</a><a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a></div>
+      <a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt="" /><span>METLABS</span></a>
+      <div class="navlinks"><a href="radar.html">Radar</a><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics.html" aria-current="page">Thermodynamics</a><a href="index.html#about">About</a><a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a></div>
     </nav>
     <main>
       <header class="page-heading">
@@ -116,11 +123,24 @@
       </section>
 <section aria-labelledby="severe-title"><h2 class="section-label" id="severe-title">Severe weather analysis</h2><div class="severe-layout"><article class="panel"><div class="chart-head"><h2>Hodograph</h2><span>WIND · KT</span></div><svg id="hodo" class="hodo-svg" viewBox="0 0 440 440" role="img" aria-label="Height-colored wind hodograph"><text x="220" y="220" text-anchor="middle" class="axis-label">Load a profile to view winds.</text></svg><div class="legend"><span><i class="swatch" style="--swatch:#ff707a"></i>0–1 km</span><span><i class="swatch" style="--swatch:#63d6a5"></i>1–3 km</span><span><i class="swatch" style="--swatch:#54b4ff"></i>3–6 km</span><span><i class="swatch" style="--swatch:#c4a3ff"></i>6–9 km</span></div><p class="severe-note">RM / LM: Bunkers right / left movers. Wind vectors point toward motion. Surface wind uses 10 m wind as a proxy.</p></article><article class="panel"><div class="chart-head"><h2>Kinematic & composite indices</h2><span>MODEL ESTIMATES</span></div><div class="results" aria-live="polite"><article class="metric"><span class="metric-label">0–1 km bulk shear</span><strong id="shear1">—</strong><small>kt</small></article><article class="metric"><span class="metric-label">0–3 km bulk shear</span><strong id="shear3">—</strong><small>kt</small></article><article class="metric"><span class="metric-label">0–6 km bulk shear</span><strong id="shear6">—</strong><small>kt</small></article><article class="metric"><span class="metric-label">0–1 km SRH</span><strong id="srh1">—</strong><small>m²/s²</small></article><article class="metric"><span class="metric-label">0–3 km SRH</span><strong id="srh3">—</strong><small>m²/s²</small></article><article class="metric"><span class="metric-label">Right mover</span><strong id="rm">—</strong><small>Direction toward · speed</small></article><article class="metric"><span class="metric-label">Left mover</span><strong id="lm">—</strong><small>Direction toward · speed</small></article><article class="metric"><span class="metric-label">0–1 km SB EHI</span><strong id="ehi1">—</strong><small>Dimensionless</small></article><article class="metric"><span class="metric-label">0–3 km SB EHI</span><strong id="ehi3">—</strong><small>Dimensionless</small></article><article class="metric"><span class="metric-label">Fixed-layer STP</span><strong id="stp">—</strong><small>Surface-based · approximate</small></article></div><p class="severe-note" id="severe-note">SRH uses the right-moving storm vector. Composite indices are not tornado probabilities.</p></article></div></section>
     </main>
-    <footer><a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.png" alt="" /><span>METLABS</span></a><span>© 2026 MetLabs. Read the sky. Lead ahead.</span></footer>
+    <footer><a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt="" /><span>METLABS</span></a><span>© 2026 MetLabs. Read the sky. Lead ahead.</span></footer>
   </div>
   <script>
     (() => {
       'use strict';
+      const query = new URLSearchParams(location.search);
+      function readCoordinate(name, limit) {
+        const raw = query.get(name);
+        if (!raw || !raw.trim()) return null;
+        const value = Number(raw);
+        return Number.isFinite(value) && Math.abs(value) <= limit ? value : null;
+      }
+      const latitude = readCoordinate('lat', 90);
+      const longitude = readCoordinate('lon', 180);
+      const point = latitude === null || longitude === null ? null : {
+        latitude, longitude, location: latitude.toFixed(3) + '°, ' + longitude.toFixed(3) + '°'
+      };
+      if (point) document.body.classList.add('point-mode');
       const levels = [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500, 400, 300, 250, 200, 150, 100];
       const form = document.getElementById('sounding-form');
       const button = document.getElementById('load-button');
@@ -430,24 +450,25 @@
         button.disabled=true;button.textContent='Loading…';setStatus('Requesting pressure-level weather data…','loading');
         try {
           setStatus('Resolving station coordinates…','loading');
-          const {latitude,longitude,location}=await resolveStation(stationInput.value);
+          const {latitude,longitude,location}=point || await resolveStation(stationInput.value);
           setStatus(`Station resolved: ${location}. Requesting forecast profile…`,'loading');
           const variableNames=["surface_pressure","temperature_2m","dew_point_2m","wind_speed_10m","wind_direction_10m"];
           levels.forEach(p=>['temperature','relative_humidity','wind_speed','wind_direction','geopotential_height'].forEach(v=>variableNames.push(`${v}_${p}hPa`)));
-          const params=new URLSearchParams({latitude:String(latitude),longitude:String(longitude),hourly:variableNames.join(','),forecast_days:'7',timezone:'GMT',wind_speed_unit:'ms'});
-          const response=await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+          const params=new URLSearchParams({latitude:String(latitude),longitude:String(longitude),hourly:variableNames.join(','),forecast_days:point ? '2' : '7',timezone:'GMT',wind_speed_unit:'ms'});
+          const response=await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {signal: AbortSignal.timeout(30000)});
           if(!response.ok)throw new Error('Weather service returned an error. Please try again shortly.');
           const data=await response.json();
           if(!data.hourly?.time?.length)throw new Error('No pressure-level profile data was returned for those coordinates.');
           profileHours=data.hourly.time.map((time,index)=>({hourly:data.hourly,time:time+"Z",location,index,elevation:data.elevation}));
           timeSelect.replaceChildren();
           profileHours.forEach((item,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=new Date(item.time).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});timeSelect.append(option);});
-          const now=Date.now();let nearest=0;for(let i=0;i<profileHours.length;i++){if(new Date(profileHours[i].time).getTime()>=now){nearest=i;break;}}
+          const now=Date.now();let nearest=0;for(let i=0;i<profileHours.length;i++){if(Math.abs(Date.parse(profileHours[i].time)-now)<Math.abs(Date.parse(profileHours[nearest].time)-now))nearest=i;}
           timeSelect.value=String(nearest);timeSelect.disabled=false;renderSelected();
         } catch(error) { setStatus(error.message||'Unable to load the profile. Check your connection and try again.','error'); }
         finally {button.disabled=false;button.textContent='Refresh profile';}
       }
       form.addEventListener('submit',loadProfile);
+      if (point) form.requestSubmit();
       timeSelect.addEventListener('change',()=>{try{renderSelected();}catch(error){setStatus(error.message,'error');}});
     })();
   </script>
