@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Experimental snow likelihood based on ensemble model forecast soundings from MetLabs.">
+<title>Winter Weather | MetLabs</title>
+<style>
+:root{color-scheme:dark;--deep:#02091a;--navy:#071b38;--panel:#0a1b32;--line:rgba(99,164,222,.23);--white:#f7f9fc;--muted:#9db2ca;--blue:#1688ff;--ice:#77d8fc;--green:#78e2b4;--amber:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 82% 10%,rgba(22,136,255,.13),transparent 29rem),linear-gradient(145deg,var(--deep),var(--navy));color:var(--white);font-family:Arial,Helvetica,sans-serif}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}
+[hidden]{display:none!important}
+.shell{max-width:1440px;margin:auto;min-height:100vh}
+nav{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:17px 38px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:12px;color:var(--white);font-size:20px;font-weight:900;letter-spacing:-.5px}
+.brand img{width:48px;height:48px;object-fit:contain}
+.navlinks{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.navlinks a{font-size:13px;font-weight:700;color:var(--muted)}
+.navlinks a:hover,.navlinks a[aria-current]{color:var(--white)}
+.navlinks a[aria-current]{text-decoration:underline;text-decoration-color:var(--ice);text-underline-offset:7px}
+.navlinks .contact{padding:12px 18px;border:1px solid var(--blue);border-radius:999px;color:var(--white)}
+main{max-width:1200px;margin:auto;padding:64px 38px 70px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--ice);font:12px monospace;letter-spacing:1.8px;text-transform:uppercase}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ice)}
+h1{font-size:clamp(47px,7vw,83px);line-height:.96;letter-spacing:-.065em;margin:21px 0 16px}
+.intro{max-width:700px;font-size:17px;color:var(--muted);line-height:1.6;margin:0 0 34px}
+.panel{border:1px solid var(--line);border-radius:16px;background:rgba(10,27,50,.88);box-shadow:0 18px 55px #0002}
+.controls{padding:22px 24px;display:grid;gap:14px;margin-bottom:18px}
+.search{display:flex;gap:10px;align-items:flex-end}
+.field{display:grid;gap:8px;flex:1;min-width:0}
+.field label,.label{font-size:13px;font-weight:700}
+input,select{color:var(--white);background:#061326;border:1px solid var(--line);border-radius:8px;min-height:46px;padding:11px 13px;width:100%;outline-offset:3px}
+input::placeholder{color:#8195ac}
+button{cursor:pointer}
+.action{color:white;background:#1378d8;border:1px solid var(--blue);border-radius:8px;font-weight:750;padding:13px 19px;min-height:46px}
+.action:hover:not(:disabled){background:#1688ff}
+.action:disabled{opacity:.55;cursor:wait}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.search-status{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.search-status[data-error="true"]{color:#ffabab}
+.location-choices{display:grid;gap:7px}
+.location-choices button{border:1px solid var(--line);background:#07182c;color:var(--white);padding:12px 14px;text-align:left;border-radius:8px}
+.location-choices button:hover{border-color:var(--ice)}
+.location-choices button small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.empty{padding:52px 32px;text-align:center;color:var(--muted);line-height:1.6}
+.empty strong{display:block;color:var(--white);font-size:21px;margin-bottom:8px}
+.result-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:22px 26px;border-bottom:1px solid var(--line)}
+.result-head h2{margin:0 0 6px;font-size:22px;letter-spacing:-.5px}
+.location-meta{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+.window-options{display:flex;flex-wrap:wrap;gap:5px;background:#061426;border:1px solid var(--line);border-radius:10px;padding:4px}
+.window-options button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;min-height:34px;border-radius:6px;padding:8px 12px}
+.window-options button[aria-pressed="true"]{background:#1a4d78;color:#fff}
+.metric{display:grid;grid-template-columns:190px 1fr;gap:34px;align-items:center;padding:35px 32px}
+.gauge{--p:0%;width:178px;height:178px;border-radius:50%;padding:11px;display:grid;place-items:center;background:conic-gradient(var(--ice) 0 var(--p),#1b3048 var(--p) 100%);box-shadow:0 12px 38px #0003}
+.gauge-inner{width:100%;height:100%;border-radius:50%;background:#0a1b32;display:grid;align-content:center;justify-items:center;gap:2px}
+.percent{font-size:49px;letter-spacing:-3px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+.gauge-label{font-size:11px;color:var(--muted)}
+.metric h3{font-size:30px;letter-spacing:-.8px;margin:0 0 10px}
+.metric p{margin:0 0 12px;line-height:1.6;color:var(--muted);font-size:15px}
+.metric .window{color:#e5f3ff;font-size:14px;font-weight:700}
+.metric .model-note{font-size:12px;margin:10px 0 0}
+.daily{padding:23px 26px 26px;border-top:1px solid var(--line)}
+.daily h3{font-size:16px;margin:0 0 18px}
+.day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{border:1px solid var(--line);background:#061426;padding:13px 10px 12px;border-radius:10px;text-align:center;min-width:0}
+.day .day-date{font:11px monospace;color:var(--muted)}
+.day strong{display:block;margin:11px 0 9px;font-size:24px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.track{height:5px;background:#25394e;border-radius:9px;overflow:hidden}
+.track span{height:100%;display:block;background:var(--ice);border-radius:9px}
+details{border-top:1px solid var(--line);padding:19px 26px}
+summary{font-size:14px;cursor:pointer;font-weight:700;color:#d9e9f6}
+.details-content{display:grid;gap:15px;margin-top:17px;color:var(--muted);font-size:13px;line-height:1.6}
+.details-content p{margin:0}
+.models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.model-card{border:1px solid var(--line);border-radius:9px;background:#061426;padding:14px}
+.model-card b{display:block;color:#f4f8ff;margin-bottom:5px;font-size:13px}
+.model-card strong{font-size:26px;color:#d9f5ff;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.model-card small{display:block;color:var(--muted)}
+.warning{font-size:12px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding:16px 26px}
+.warning a,.details-content a{color:var(--ice);text-decoration:underline}
+footer{max-width:1200px;margin:auto;padding:25px 38px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:780px){nav,main,footer{padding-left:20px;padding-right:20px}nav{gap:13px}.navlinks{gap:13px}.navlinks a{font-size:12px}.brand img{width:40px;height:40px}main{padding-top:45px}.day-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.metric{padding:24px;gap:18px;grid-template-columns:160px 1fr}.gauge{width:154px;height:154px}.percent{font-size:43px}}
+@media(max-width:510px){.controls,.result-head,.daily,details,.warning{padding-left:16px;padding-right:16px}.search{align-items:stretch;flex-direction:column}.metric{display:flex;flex-direction:column;text-align:center;padding:24px 16px}.metric h3{font-size:23px}.day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.models{grid-template-columns:1fr}.navlinks{row-gap:9px}.navlinks .contact{padding:7px 9px}.empty{padding:37px 20px}.window-options button{padding:8px 9px}}
+@media(prefers-reduced-motion:no-preference){.gauge{transition:background .2s}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Main navigation">
+<a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" width="48" height="48" alt="">METLABS</a>
+<div class="navlinks"><a href="radar.html">Radar</a><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics-fixed%20(1).html">Thermodynamics</a><a href="winter-weather.html" aria-current="page">Winter</a><a href="index.html#about">About</a><a class="contact" href="mailto:hello@metlab.us">Get in touch</a></div>
+</nav>
+<main>
+<header><div class="eyebrow">MetLabs · Winter weather</div><h1>Will it snow?</h1><p class="intro">Snow likelihood for a selected location, calculated from forecast atmospheric soundings rather than precomputed snowfall totals.</p></header>
+<section class="panel controls" aria-label="Select forecast location">
+<form id="location-form" class="search">
+<div class="field"><label for="place">Location</label><input id="place" type="search" required placeholder="City, state, ZIP, or latitude, longitude" autocomplete="off" maxlength="100"></div>
+<button type="submit" id="search-button" class="action">Calculate likelihood</button>
+</form>
+<p class="search-status" id="search-status" aria-live="polite">Search a U.S. city or ZIP code, or enter coordinates.</p>
+<div class="location-choices" id="location-choices" hidden aria-label="Select matching location"></div>
+</section>
+<section class="panel" aria-labelledby="result-title">
+<div id="initial" class="empty"><strong>Select an area to begin</strong>MetLabs will analyze ensemble forecast profiles for the next seven days.</div>
+<div id="loading" class="empty" hidden role="status"><strong>Analyzing forecast soundings…</strong>Retrieving temperature, humidity, pressure and precipitation profiles.</div>
+<div id="result" hidden>
+<div class="result-head">
+<div><h2 id="result-title"></h2><p id="location-meta" class="location-meta"></p></div>
+<div class="window-options" role="group" aria-label="Forecast window">
+<button type="button" data-hours="24" aria-pressed="true">24 h</button>
+<button type="button" data-hours="48" aria-pressed="false">48 h</button>
+<button type="button" data-hours="72" aria-pressed="false">72 h</button>
+<button type="button" data-hours="168" aria-pressed="false">7 days</button>
+</div>
+</div>
+<div class="metric">
+<div id="gauge" class="gauge" aria-hidden="true"><div class="gauge-inner"><span class="percent" id="percent">—</span><span class="gauge-label">snow likelihood</span></div></div>
+<div aria-live="polite"><h3 id="likelihood-title">Likelihood unavailable</h3><p id="window-label" class="window"></p><p id="likelihood-desc"></p><p class="model-note" id="model-note"></p></div>
+</div>
+<div class="daily"><h3>Snow likelihood by 24-hour period</h3><div id="daily-grid" class="day-grid"></div></div>
+<details><summary>Forecast methodology and model coverage</summary><div class="details-content">
+<div id="model-cards" class="models"></div>
+<p><strong>Event definition:</strong> at least one modeled hourly interval with ≥0.1 mm liquid-equivalent precipitation and a snow-supporting wet-bulb profile. Each valid member is evaluated separately. Model fractions are averaged with equal model weight when both are available.</p>
+<p><strong>MetLabs experimental diagnostic:</strong> approximate pressure-aware wet-bulb temperature from temperature and relative humidity; remove below-ground pressure levels; estimate layer thickness from the hypsometric equation; look for a moist, cold ice-source layer (T ≤ −8°C, RH ≥ 80%); integrate positive wet-bulb melting energy below it. A snow-supporting hour requires surface wet-bulb ≤ 1°C and melting energy ≤ 5 J/kg. These thresholds are provisional and have not been calibrated against observations.</p>
+<p><strong>Limitations:</strong> coarse model pressure levels may miss shallow warm or cold layers. Interpolated hourly forecasts and model biases affect results. A non-snow classification does not distinguish rain, ice pellets, freezing rain or mixed precipitation. No actual snowfall accumulation, pavement condition or ice accretion is estimated.</p>
+<p>Profiles: NOAA GEFS and ECMWF IFS ensembles, accessed via <a href="https://open-meteo.com/en/docs/ensemble-api" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Location search: GeoNames via Open-Meteo. The free API is for noncommercial use; model data are not guaranteed continuously available. Physical-method context: <a href="https://repository.library.noaa.gov/view/noaa/60066" target="_blank" rel="noopener noreferrer">Birk et al. (2021)</a>. MetLabs' algorithm is a simplified original screening diagnostic, not an implementation of that revised Bourgouin method.</p>
+</div></details>
+<div class="warning">Experimental, uncalibrated ensemble guidance, not an official probability or warning. For travel and safety decisions, consult <a id="official-link" href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">the National Weather Service</a>.</div>
+</div>
+</section>
+</main>
+<footer><span>© 2026 MET LABS | Forecasting &amp; Analytics</span><span>Experimental winter weather guidance</span></footer>
+</div>
+<!-- The existing navigation remains usable if the shared file is not installed. -->
+<script src="metlabs-header.js" defer></script>
+<script>
+(() => {
+'use strict';
+const MODELS = [
+  {id:'ncep_gefs025', label:'NOAA GEFS 0.25°', expected:31},
+  {id:'ecmwf_ifs025_ensemble', label:'ECMWF IFS 0.25°', expected:51}
+];
+const LEVELS = [1000,925,850,700,600,500];
+const VARS = ['precipitation','temperature_2m','relative_humidity_2m','surface_pressure',
+  ...LEVELS.flatMap(p => ['temperature_'+p+'hPa','relative_humidity_'+p+'hPa'])];
+const RULES = Object.freeze({precip:0.1, iceTemp:-8, iceRH:80, surfaceTw:1, meltEnergy:5, minimumCoverage:0.75});
+const HOUR = 3600;
+const el = id => document.getElementById(id);
+const finite = x => typeof x === 'number' && Number.isFinite(x);
+const formatPct = x => x == null ? '—' : Math.round(x*100)+'%';
+let requestNumber = 0;
+let controller;
+let state = null;
+let hours = 24;
+const cache = new Map();
+
+// Saturation vapor pressure (hPa) over liquid water, using a Magnus approximation.
+function svp(t){return 6.112*Math.exp(17.67*t/(t+243.5));}
+
+// Pressure-aware psychrometric wet-bulb estimate in degrees Celsius.
+// Solve e = e_s(Tw) - 0.00066(1+0.00115 Tw)p(T-Tw).
+// This is an approximate wet-bulb diagnostic, not a full thermodynamic inversion.
+function wetBulb(t,rh,p){
+  if(!finite(t)||!finite(rh)||!finite(p)||t < -90||t > 65||rh < 0||rh > 110||p < 100||p > 1100)return null;
+  const e=svp(t)*Math.min(100,rh)/100;
+  let lo=-100,hi=t;
+  for(let j=0;j<28;j++){
+    const mid=(lo+hi)/2;
+    const value=svp(mid)-0.00066*(1+0.00115*mid)*p*(t-mid)-e;
+    if(value>0)hi=mid;else lo=mid;
+  }
+  return (lo+hi)/2;
+}
+
+// Hypsometric thickness (m), using layer mean dry temperature as proxy for Tv.
+function thickness(p1,p2,t1,t2){
+  return (287.05/9.80665)*((t1+t2)/2+273.15)*Math.log(p1/p2);
+}
+
+// Integral of positive wet-bulb temperature over a linearly interpolated layer,
+// including its zero crossing. Multiplying by g/273.15 yields J/kg.
+function positiveEnergy(a,b,dz){
+  if(a<=0&&b<=0)return 0;
+  if(a>=0&&b>=0)return 9.80665/273.15*dz*(a+b)/2;
+  const warm=Math.max(a,b), cold=Math.min(a,b);
+  return 9.80665/273.15*dz*0.5*warm*(warm/(warm-cold));
+}
+
+// Return true only for precipitation with a snow-supporting profile.
+// False = diagnosed no snow; null = insufficient input (excluded, never counted as no snow).
+function snowHour(get,index){
+  const qpf=get('precipitation',index);
+  if(!finite(qpf)||qpf<0)return null;
+  if(qpf<RULES.precip)return false;
+  const ps=get('surface_pressure',index), t=get('temperature_2m',index),rh=get('relative_humidity_2m',index);
+  if(!finite(ps)||ps<=500||ps>1100)return null;
+  const tw=wetBulb(t,rh,ps);
+  if(tw===null)return null;
+  const profile=[{p:ps,t,rh,tw,z:0}];
+  for(const p of LEVELS){
+    if(p>=ps-1)continue;  // Never use below-ground pressure-level data.
+    const tk=get('temperature_'+p+'hPa',index), r=get('relative_humidity_'+p+'hPa',index);
+    const w=wetBulb(tk,r,p);
+    if(w===null)return null;
+    const previous=profile.at(-1);
+    const dz=thickness(previous.p,p,previous.t,tk);
+    if(!finite(dz)||dz<=0)return null;
+    profile.push({p,t:tk,rh:r,tw:w,z:previous.z+dz});
+  }
+  if(profile.length<3)return null;
+  // Prefer the highest cold, moist source represented in the retrieved column.
+  let source=-1;
+  for(let i=1;i<profile.length;i++)if(profile[i].t<=RULES.iceTemp&&profile[i].rh>=RULES.iceRH)source=i;
+  if(source<1||tw>RULES.surfaceTw)return false;
+  let melt=0;
+  for(let i=1;i<=source;i++)melt+=positiveEnergy(profile[i-1].tw,profile[i].tw,profile[i].z-profile[i-1].z);
+  return melt<=RULES.meltEnergy;
+}
+
+// Separate API calls per model avoid ambiguous keys when multiple models are requested.
+function ensembleURL(place,model){
+  const q=new URLSearchParams({latitude:place.lat.toFixed(4),longitude:place.lon.toFixed(4),models:model.id,
+    hourly:VARS.join(','),forecast_days:'9',timezone:'GMT',timeformat:'unixtime',temperature_unit:'celsius',precipitation_unit:'mm',elevation:'nan'});
+  return 'https://ensemble-api.open-meteo.com/v1/ensemble?'+q;
+}
+
+function parseEnsemble(payload,model){
+  const h=payload?.hourly;
+  if(!h||!Array.isArray(h.time)||!h.time.length)throw new Error('No hourly soundings returned.');
+  if(!h.time.every(finite))throw new Error('Unexpected time format.');
+  const suffixes=new Map();
+  for(const key of Object.keys(h)){
+    const match=key.match(/^precipitation(?:_member(\d+))?$/);
+    if(match&&Array.isArray(h[key]))suffixes.set(match[1]?Number(match[1]):0,match[1]?'_member'+match[1]:'');
+  }
+  if(!suffixes.size)throw new Error('No individual ensemble members returned.');
+  const members=[];
+  for(const [id,suffix] of suffixes){
+    const get=(v,i)=>h[v+suffix]?.[i];
+    // Missing pressure fields will be detected in snowHour on precipitating hours.
+    // Require the surface series as a basic integrity check before counting a member.
+    if(!['precipitation','temperature_2m','relative_humidity_2m','surface_pressure'].every(v=>Array.isArray(h[v+suffix])))continue;
+    members.push({id,series:h.time.map((_,i)=>snowHour(get,i))});
+  }
+  return {model,members,index:new Map(h.time.map((t,i)=>[t,i])),error:null};
+}
+
+function calculateWindow(modelData,start,end){
+  if(!modelData||modelData.error)return null;
+  // Hourly precipitation is accumulated over the PRECEDING hour; count only
+  // complete hourly intervals wholly within the requested UTC window.
+  const idx=[];
+  for(let time=start+HOUR;time<=end;time+=HOUR){
+    const i=modelData.index.get(time); if(i===undefined)return null;idx.push(i);
+  }
+  if(!idx.length)return null;
+  let valid=0,events=0;
+  for(const member of modelData.members){
+    const flags=idx.map(i=>member.series[i]);
+    if(flags.some(x=>x!==true&&x!==false))continue;
+    valid++; if(flags.some(x=>x===true))events++;
+  }
+  if(valid<Math.ceil(modelData.model.expected*RULES.minimumCoverage))return {p:null,valid,events};
+  return {p:events/valid,valid,events};
+}
+
+function aggregate(models,start,end){
+  const individual=models.map(m=>({model:m.model,...(calculateWindow(m,start,end)||{p:null,valid:0,events:0}),error:m.error}));
+  const usable=individual.filter(m=>finite(m.p));
+  return {individual,p:usable.length?usable.reduce((sum,m)=>sum+m.p,0)/usable.length:null,usable:usable.length};
+}
+
+function coordinates(raw){
+  const m=raw.trim().match(/^([+-]?\d+(?:\.\d+)?)\s*[, ]\s*([+-]?\d+(?:\.\d+)?)$/);
+  if(!m)return null;
+  const lat=Number(m[1]),lon=Number(m[2]);
+  if(!finite(lat)||!finite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return {invalid:true};
+  return {lat,lon,label:lat.toFixed(3)+', '+lon.toFixed(3),tz:'UTC',us:false};
+}
+async function fetchJSON(url,signal){
+  const local=new AbortController();
+  let timedOut=false;
+  const stop=()=>local.abort();
+  if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});
+  const timer=setTimeout(()=>{timedOut=true;local.abort();},45000);
+  try{
+    const res=await fetch(url,{signal:local.signal,headers:{Accept:'application/json'}});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    if(data.error)throw new Error(data.reason||'Data service error');
+    return data;
+  }catch(error){
+    if(timedOut)throw new Error('Data request timed out');
+    throw error;
+  }finally{clearTimeout(timer);signal.removeEventListener('abort',stop);}
+}
+function status(message,error=false){
+  el('search-status').textContent=message;
+  el('search-status').dataset.error=String(error);
+}
+function startRequest(){
+  if(controller)controller.abort();
+  controller=new AbortController();
+  const id=++requestNumber;
+  el('search-button').disabled=true;
+  return {id,signal:controller.signal};
+}
+function unlock(id){if(id===requestNumber)el('search-button').disabled=false;}
+function setResultView(view){
+  for(const name of ['initial','loading','result'])el(name).hidden=name!==view;
+}
+function create(tag,className,text){
+  const e=document.createElement(tag);
+  if(className)e.className=className;
+  if(text!==undefined)e.textContent=text;
+  return e;
+}
+function showMatches(results){
+  const list=el('location-choices');
+  list.replaceChildren();
+  for(const item of results){
+    if(!finite(item.latitude)||!finite(item.longitude))continue;
+    const place={lat:item.latitude,lon:item.longitude,label:[item.name,item.admin1].filter(Boolean).join(', '),tz:item.timezone||'UTC',us:item.country_code==='US'};
+    const b=create('button','',place.label); b.type='button';
+    const sub=create('small','',place.lat.toFixed(2)+'°, '+place.lon.toFixed(2)+'°');
+    b.append(sub);b.addEventListener('click',()=>loadPlace(place));list.append(b);
+  }
+  list.hidden=!list.children.length;
+  status(list.children.length?'Choose your location.':'No locations found. Try a city, ZIP code, or coordinates.',!list.children.length);
+}
+
+async function search(event){
+  event.preventDefault();
+  const raw=el('place').value.trim();
+  if(!raw){status('Enter a location.',true);return;}
+  el('location-choices').hidden=true;
+  const point=coordinates(raw);
+  if(point?.invalid){status('Coordinates are outside valid latitude/longitude ranges.',true);return;}
+  if(point){await loadPlace(point);return;}
+  const {id,signal}=startRequest();
+  status('Searching locations…');
+  try{
+    const q=new URLSearchParams({name:raw,count:'10',language:'en',format:'json',countryCode:'US'});
+    const data=await fetchJSON('https://geocoding-api.open-meteo.com/v1/search?'+q,signal);
+    if(id!==requestNumber)return;
+    const results=data.results||[];
+    if(results.length===1&&finite(results[0].latitude)&&finite(results[0].longitude)){
+      const item=results[0];
+      await loadPlace({lat:item.latitude,lon:item.longitude,label:[item.name,item.admin1].filter(Boolean).join(', '),tz:item.timezone||'UTC',us:item.country_code==='US'});
+      return;
+    }
+    showMatches(results);
+  } catch(error){if(id===requestNumber&&error.name!=='AbortError')status('Location search unavailable. Try coordinates or retry later.',true);}
+  finally{unlock(id);}
+}
+
+async function loadPlace(place){
+  const {id,signal}=startRequest();
+  el('location-choices').hidden=true;
+  setResultView('loading');
+  status('Retrieving model soundings for '+place.label+'…');
+  const key=place.lat.toFixed(4)+','+place.lon.toFixed(4);
+  let stored=cache.get(key);
+  try{
+    if(!stored||Date.now()-stored.fetched>10*60*1000){
+      const fetched=Date.now();
+      const start=Math.ceil(fetched/1000/HOUR)*HOUR;
+      const models=await Promise.all(MODELS.map(async model=>{
+        try{
+          const data=await fetchJSON(ensembleURL(place,model),signal);
+          return parseEnsemble(data,model);
+        }catch(err){
+          if(err.name==='AbortError')throw err;
+          return {model,error:'Soundings unavailable',members:[],index:new Map()};
+        }
+      }));
+      stored={models,start,fetched};
+      if(models.some(m=>!m.error))cache.set(key,stored);
+    }
+    if(id!==requestNumber)return;
+    state={...stored,place};
+    setResultView('result');
+    render();
+    const available=state.models.filter(m=>!m.error).length;
+    status(available?'Analysis complete. Change the forecast window to update the result.':'No ensemble soundings were returned. Try another location or retry later.',!available);
+  }catch(error){
+    if(id===requestNumber&&error.name!=='AbortError'){setResultView('initial');status('Unable to retrieve forecast soundings. Try again.',true);}
+  }finally{unlock(id);}
+}
+
+function fmt(time,opts={}){
+  let zone=state.place.tz||'UTC';
+  try{return new Intl.DateTimeFormat('en-US',{timeZone:zone,...opts}).format(new Date(time*1000));}
+  catch(_){return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...opts}).format(new Date(time*1000));}
+}
+function windowText(start,end){
+  const options={month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'};
+  return fmt(start,options)+' – '+fmt(end,options);
+}
+function render(){
+  if(!state)return;
+  const start=state.start,end=start+hours*HOUR;
+  const out=aggregate(state.models,start,end);
+  el('result-title').textContent=state.place.label;
+  el('location-meta').textContent=state.place.lat.toFixed(3)+'°, '+state.place.lon.toFixed(3)+'° · Retrieved '+fmt(state.fetched/1000,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  el('percent').textContent=formatPct(out.p);
+  el('gauge').style.setProperty('--p',out.p==null?'0%':out.p*100+'%');
+  el('window-label').textContent=windowText(start,end);
+  el('likelihood-title').textContent=out.p==null?'Snow likelihood unavailable':'Snow likelihood: '+formatPct(out.p);
+  el('likelihood-desc').textContent=out.p==null?'Not enough complete ensemble members for this window. Missing data are not treated as zero.':'Estimated chance of at least one snow-supporting precipitation period at this model grid point.';
+  el('model-note').textContent=out.usable===2?'Two-model ensemble diagnostic · Uncalibrated':out.usable===1?'Single-model diagnostic · Other model unavailable for this window': 'Insufficient model coverage';
+  const official=el('official-link');
+  official.href=state.place.us?'https://forecast.weather.gov/MapClick.php?lat='+state.place.lat.toFixed(4)+'&lon='+state.place.lon.toFixed(4):'https://www.weather.gov/';
+  document.querySelectorAll('[data-hours]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.hours)===hours)));
+  const daily=el('daily-grid');daily.replaceChildren();
+  for(let d=0;d<7;d++){
+    const a=start+d*86400,b=a+86400,s=aggregate(state.models,a,b);
+    const card=create('div','day');
+    card.append(create('div','day-date',fmt(a,{weekday:'short',month:'short',day:'numeric'})));
+    card.append(create('strong','',formatPct(s.p)));
+    const track=create('div','track'),fill=create('span');
+    fill.style.width=s.p==null?'0%':s.p*100+'%';track.append(fill);card.append(track);
+    card.title=windowText(a,b);daily.append(card);
+  }
+  const cards=el('model-cards');cards.replaceChildren();
+  for(const m of out.individual){
+    const card=create('div','model-card');
+    card.append(create('b','',m.model.label),create('strong','',formatPct(m.p)));
+    card.append(create('small','',m.p==null?(m.error||m.valid+' complete members; insufficient coverage'):m.events+'/'+m.valid+' valid members diagnose a snow event'));
+    cards.append(card);
+  }
+}
+el('location-form').addEventListener('submit',search);
+document.querySelectorAll('[data-hours]').forEach(b=>b.addEventListener('click',()=>{hours=Number(b.dataset.hours);render();}));
+})();
+</script>
+</body>
+</html>
