@@ -2,13 +2,15 @@
   'use strict';
   const el = id => document.getElementById(id);
   const authCard = el('access-card');
-  const content = el('forecast-content');
+  const toggle = el('staff-login-toggle');
+  const accountBar = el('account-bar');
   const editor = el('editor');
   const loginForm = el('login-form');
   const publishForm = el('publish-form');
   const loginButton = el('login-button');
   const publishButton = el('publish-button');
   const signoutButton = el('signout-button');
+  const cancelEdit = el('cancel-edit');
   const filterContainer = el('region-filters');
   const discussionList = el('discussion-list');
   const emptyState = el('empty-state');
@@ -16,14 +18,18 @@
   const countLabel = el('discussion-count');
   const retryButton = el('retry-button');
   const config = window.METLABS_SUPABASE || {};
+  const fields = {title:'title', region:'region', valid_period:'valid', confidence:'confidence', synopsis:'synopsis', body:'body'};
+  const columns = 'id, title, region, valid_period, confidence, synopsis, body, created_at, updated_at';
   let client;
   let activeUser = null;
   let canPublish = false;
   let version = 0;
   let listVersion = 0;
   let posts = [];
-  let selectedRegion = 'All regions';
+  let listLoaded = false;
+  let selectedRegion = null;
   let pendingSessionUser = null;
+  let editingId = null;
 
   function status(id, message, kind = '') {
     const target = el(id);
@@ -31,10 +37,21 @@
     target.dataset.kind = kind;
   }
 
+  function showLogin(open) {
+    authCard.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Hide sign in' : 'Staff sign in';
+  }
+
+  toggle.addEventListener('click', () => {
+    showLogin(authCard.hidden);
+    if (!authCard.hidden) el('login-email').focus();
+  });
+
   function getPublicKey() {
     const key = String(config.publishableKey || '').trim();
-    if (key.startsWith('sb_publishable_')) return key;
-    // Accept legacy anon keys, never service-role JWTs or sb_secret keys.
+    if (key.startsWith('sb_publishable_') && key.length > 'sb_publishable_'.length) return key;
+    // Accept legacy anon keys, but never secret or service-role keys.
     try {
       const payload = key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       if (key.split('.').length === 3 && JSON.parse(atob(payload)).role === 'anon') return key;
@@ -42,27 +59,41 @@
     return null;
   }
 
-  function lock(message = '', kind = '') {
+  function getProjectUrl() {
+    try {
+      const url = new URL(String(config.url || '').trim());
+      if (url.protocol !== 'https:' || url.username || url.password ||
+          url.pathname !== '/' || url.search || url.hash ||
+          /YOUR_PROJECT_REF/i.test(url.hostname)) return null;
+      return url.origin;
+    } catch (_) { return null; }
+  }
+
+  function resetEditor(message = '', kind = '') {
+    editingId = null;
+    publishForm.reset();
+    el('editor-title').textContent = 'Publish a discussion';
+    publishButton.textContent = 'Publish discussion';
+    publishButton.disabled = false;
+    cancelEdit.hidden = true;
+    cancelEdit.disabled = false;
+    status('publish-status', message, kind);
+  }
+
+  function clearStaff(message = '', kind = '', keepLoginOpen = false) {
     activeUser = null;
     canPublish = false;
-    posts = [];
-    selectedRegion = 'All regions';
-    listVersion++;
-    content.hidden = true;
+    accountBar.hidden = true;
     editor.hidden = true;
-    authCard.hidden = false;
-    discussionList.replaceChildren();
-    discussionList.hidden = true;
-    filterContainer.replaceChildren(filterContainer.firstElementChild);
-    filterContainer.hidden = true;
-    emptyState.hidden = true;
-    deskError.hidden = true;
+    toggle.hidden = false;
+    showLogin(keepLoginOpen);
     el('account-email').textContent = '';
-    publishForm.reset();
-    publishButton.disabled = false;
-    status('publish-status', '');
+    el('account-role').textContent = 'Forecast reader';
+    resetEditor();
     status('account-status', '');
     status('login-status', message, kind);
+    // The public list stays visible; only staff controls disappear.
+    if (listLoaded) render();
   }
 
   function issueDate(value) {
@@ -79,25 +110,43 @@
     return node;
   }
 
-  function render() {
-    if (!activeUser) return;
-    const regions = [...new Set(posts.map(p => p.region))].sort();
-    if (!regions.includes(selectedRegion)) {
-      selectedRegion = 'All regions';
+  function hasDraft() {
+    return Object.values(fields).some(name => el('post-' + name).value.trim());
+  }
+
+  function beginEdit(item) {
+    if (!activeUser || !canPublish || publishButton.disabled) return;
+    if (hasDraft() && !window.confirm('Replace the current unsaved draft with this discussion?')) return;
+    resetEditor();
+    editingId = item.id;
+    for (const [column, name] of Object.entries(fields)) {
+      el('post-' + name).value = item[column] || '';
     }
+    el('editor-title').textContent = 'Edit discussion';
+    publishButton.textContent = 'Save changes';
+    cancelEdit.hidden = false;
+    editor.scrollIntoView({behavior:'smooth', block:'start'});
+    el('post-title').focus({preventScroll:true});
+  }
+
+  cancelEdit.addEventListener('click', () => {
+    if (!publishButton.disabled && (!hasDraft() || window.confirm('Discard your unsaved changes?'))) resetEditor();
+  });
+
+  function render() {
+    if (!listLoaded) return;
+    const regions = [...new Set(posts.map(p => p.region))].sort();
+    if (selectedRegion !== null && !regions.includes(selectedRegion)) selectedRegion = null;
     filterContainer.replaceChildren(filterContainer.firstElementChild);
-    for (const region of ['All regions', ...regions]) {
-      const button = appendText(filterContainer, 'button', 'region-filter', region);
+    for (const region of [null, ...regions]) {
+      const button = appendText(filterContainer, 'button', 'region-filter', region === null ? 'All regions' : region);
       button.type = 'button';
       button.setAttribute('aria-pressed', String(region === selectedRegion));
-      button.addEventListener('click', () => {
-        selectedRegion = region;
-        render();
-      });
+      button.addEventListener('click', () => { selectedRegion = region; render(); });
     }
-    const visible = selectedRegion === 'All regions' ? posts : posts.filter(p => p.region === selectedRegion);
+    const visible = selectedRegion === null ? posts : posts.filter(p => p.region === selectedRegion);
     countLabel.textContent = visible.length + (visible.length === 1 ? ' discussion' : ' discussions');
-    if (selectedRegion !== 'All regions') countLabel.textContent += ' · ' + selectedRegion;
+    if (selectedRegion !== null) countLabel.textContent += ' · ' + selectedRegion;
     filterContainer.hidden = posts.length === 0;
     discussionList.replaceChildren();
     discussionList.hidden = visible.length === 0;
@@ -113,41 +162,53 @@
       const meta = appendText(article, 'p', 'meta', '');
       appendText(meta, 'span', '', 'Issued ' + issueDate(item.created_at));
       appendText(meta, 'span', '', 'Valid ' + item.valid_period);
+      if (item.updated_at) appendText(meta, 'span', '', 'Updated ' + issueDate(item.updated_at));
       const body = appendText(article, 'div', 'discussion-body', '');
       const synopsis = appendText(body, 'p', '', '');
       appendText(synopsis, 'strong', '', 'Synopsis: ');
       synopsis.append(document.createTextNode(item.synopsis));
-      // Authored content is plain text, not executable HTML.
+      // Never interpret authored content as HTML.
       appendText(body, 'div', 'discussion-text', item.body);
+      if (activeUser && canPublish) {
+        const actions = appendText(article, 'div', 'discussion-actions', '');
+        const editButton = appendText(actions, 'button', 'action secondary', 'Edit discussion');
+        editButton.type = 'button';
+        editButton.addEventListener('click', () => beginEdit(item));
+      }
     }
   }
 
+  function unavailable(message) {
+    listLoaded = false;
+    posts = [];
+    discussionList.replaceChildren();
+    discussionList.hidden = true;
+    filterContainer.hidden = true;
+    emptyState.hidden = true;
+    countLabel.textContent = 'Discussions unavailable';
+    status('desk-status', message, 'error');
+    deskError.hidden = false;
+  }
+
   async function loadDiscussions() {
-    if (!activeUser) return false;
-    const snapshot = version;
+    if (!client) return false;
     const request = ++listVersion;
     countLabel.textContent = 'Loading discussions…';
     retryButton.disabled = true;
     deskError.hidden = true;
     try {
+      // Public SELECT works using the same publishable key, without a session.
       const {data, error} = await client.from('metlabs_forecast_discussions')
-        .select('id, title, region, valid_period, confidence, synopsis, body, created_at')
-        .order('created_at', {ascending: false});
+        .select(columns).order('created_at', {ascending: false});
       if (error) throw error;
-      if (snapshot !== version || request !== listVersion || !activeUser) return false;
+      if (request !== listVersion) return false;
       posts = data || [];
+      listLoaded = true;
       render();
       return true;
     } catch (error) {
-      if (snapshot !== version || request !== listVersion || !activeUser) return false;
-      posts = [];
-      discussionList.replaceChildren();
-      discussionList.hidden = true;
-      filterContainer.hidden = true;
-      emptyState.hidden = true;
-      countLabel.textContent = 'Discussions unavailable';
-      status('desk-status', 'Could not load discussions. Check the connection or ask an administrator to verify database setup.', 'error');
-      deskError.hidden = false;
+      if (request !== listVersion) return false;
+      unavailable('Could not load discussions. Please try again shortly.');
       console.warn('Forecast discussion load failed:', error.code || error.message);
       return false;
     } finally {
@@ -156,9 +217,6 @@
   }
 
   async function checkEditor(userId, snapshot) {
-    canPublish = false;
-    editor.hidden = true;
-    el('account-role').textContent = 'Forecast reader';
     try {
       const {data, error} = await client.from('metlabs_forecast_editors')
         .select('user_id').eq('user_id', userId).maybeSingle();
@@ -167,6 +225,7 @@
       canPublish = Boolean(data);
       editor.hidden = !canPublish;
       el('account-role').textContent = canPublish ? 'Authorized forecast editor' : 'Forecast reader';
+      if (listLoaded) render();
     } catch (error) {
       if (snapshot !== version || activeUser?.id !== userId) return;
       status('account-status', 'Editor permissions could not be checked. Publishing is unavailable; reload to try again.', 'error');
@@ -177,39 +236,55 @@
   async function openSession(session, snapshot) {
     if (!session || snapshot !== version) return;
     try {
-      // Verify the user with Supabase before displaying the protected view.
       const {data, error} = await client.auth.getUser();
       if (snapshot !== version) return;
       if (error || !data?.user || data.user.id !== session.user.id || data.user.is_anonymous) throw error || new Error('Invalid session');
       activeUser = data.user;
       el('account-email').textContent = activeUser.email || 'MetLabs account';
-      authCard.hidden = true;
-      content.hidden = false;
+      showLogin(false);
+      toggle.hidden = true;
+      accountBar.hidden = false;
       loginForm.reset();
       loginButton.disabled = false;
       status('login-status', '');
       await Promise.all([checkEditor(activeUser.id, snapshot), loadDiscussions()]);
-    } catch (error) {
+    } catch (_) {
       if (snapshot !== version) return;
       pendingSessionUser = null;
-      lock('Your session could not be verified. Please sign in again.', 'error');
+      clearStaff('Your session could not be verified. Please sign in again.', 'error', true);
       loginButton.disabled = false;
+      loadDiscussions();
     }
   }
 
+  function configError(message) {
+    status('login-status', message, 'error');
+    unavailable('The Forecast service is temporarily unavailable.');
+    retryButton.hidden = true;
+  }
+
+  const projectUrl = getProjectUrl();
   const publicKey = getPublicKey();
-  if (!publicKey || !/^https:\/\/[^/]+\/?$/.test(config.url || '') || /YOUR_PROJECT_REF/i.test(config.url || '')) {
-    status('login-status', 'Forecast access is not configured yet. The site administrator must add the Supabase project URL and public key.', 'error');
+  if (!window.METLABS_SUPABASE) {
+    configError('The site could not load supabase-config.js. Check that the file is deployed in the same folder as forecast.html.');
+    return;
+  }
+  if (!projectUrl) {
+    configError('The Supabase Project URL is missing or invalid. Use the HTTPS project URL, without a path.');
+    return;
+  }
+  if (!publicKey) {
+    configError('The public API key is missing or invalid. Use the project publishable key or legacy anon key.');
     return;
   }
   if (!window.supabase?.createClient) {
-    status('login-status', 'The sign-in service could not load. Check your connection and reload.', 'error');
+    configError('The Supabase sign-in library could not load. Check your connection and reload.');
     return;
   }
   try {
-    client = window.supabase.createClient(config.url, publicKey);
+    client = window.supabase.createClient(projectUrl, publicKey);
   } catch (_) {
-    status('login-status', 'Unable to initialize Forecast access. Check the project configuration.', 'error');
+    configError('Unable to initialize Forecast access. Check the project configuration.');
     return;
   }
 
@@ -219,15 +294,19 @@
     const snapshot = ++version;
     pendingSessionUser = userId;
     if (!userId) {
-      lock();
+      clearStaff();
       loginButton.disabled = false;
+      setTimeout(() => loadDiscussions(), 0);
       return;
     }
-    lock('Verifying your session…');
+    clearStaff('Verifying your session…', '', true);
     loginButton.disabled = true;
-    // Do not call Supabase APIs inside the synchronous auth event callback.
+    // Avoid making Supabase API calls inside the synchronous auth event.
     setTimeout(() => openSession(session, snapshot), 0);
   });
+
+  // Load the public desk independently of staff authentication.
+  loadDiscussions();
 
   loginForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -240,10 +319,15 @@
         password: el('login-password').value
       });
       if (error) throw error;
-      // The auth listener unlocks the forecast desk only after user verification.
-    } catch (_) {
-      status('login-status', 'Unable to sign in. Check your email and password, or try again shortly.', 'error');
+    } catch (error) {
+      const messages = {
+        invalid_credentials: 'Unable to sign in. Check your email and password.',
+        email_not_confirmed: 'Confirm your email before signing in.',
+        over_request_rate_limit: 'Too many sign-in attempts. Please wait and try again.'
+      };
+      status('login-status', messages[error.code] || 'Unable to sign in. Check your credentials and the Supabase project connection.', 'error');
       loginButton.disabled = false;
+      console.warn('Forecast sign-in failed:', error.code || error.message);
     } finally {
       el('login-password').value = '';
     }
@@ -253,7 +337,7 @@
     signoutButton.disabled = true;
     status('account-status', 'Signing out…');
     try {
-      const {error} = await client.auth.signOut({scope: 'local'});
+      const {error} = await client.auth.signOut({scope:'local'});
       if (error) throw error;
     } catch (_) {
       status('account-status', 'Sign-out failed. Please try again.', 'error');
@@ -268,35 +352,40 @@
     event.preventDefault();
     if (!activeUser || !canPublish || publishButton.disabled) return;
     const snapshot = version;
-    const record = {
-      title: el('post-title').value.trim(),
-      region: el('post-region').value.trim(),
-      valid_period: el('post-valid').value.trim(),
-      confidence: el('post-confidence').value,
-      synopsis: el('post-synopsis').value.trim(),
-      body: el('post-body').value.trim()
-    };
+    const id = editingId;
+    const record = Object.fromEntries(Object.entries(fields).map(([column, name]) => [column, el('post-' + name).value.trim()]));
     if (Object.values(record).some(v => !v)) {
-      status('publish-status', 'Complete every field before publishing.', 'error');
+      status('publish-status', 'Complete every field before saving.', 'error');
       return;
     }
     publishButton.disabled = true;
-    status('publish-status', 'Publishing…');
+    cancelEdit.disabled = true;
+    status('publish-status', id ? 'Saving changes…' : 'Publishing…');
     try {
-      // The database enforces editor membership even if someone bypasses this form.
-      const {error} = await client.from('metlabs_forecast_discussions').insert(record);
-      if (error) throw error;
+      if (id) {
+        const {data, error} = await client.from('metlabs_forecast_discussions')
+          .update(record).eq('id', id).select('id').maybeSingle();
+        if (error || !data?.id) throw error || new Error('Update was not applied');
+      } else {
+        const {error} = await client.from('metlabs_forecast_discussions').insert(record);
+        if (error) throw error;
+      }
       if (snapshot !== version || !activeUser) return;
-      publishForm.reset();
-      selectedRegion = 'All regions';
+      selectedRegion = null;
       const refreshed = await loadDiscussions();
-      if (snapshot === version) status('publish-status', refreshed ? 'Discussion published.' : 'Discussion published. Reload the list to see it.', 'success');
+      if (snapshot === version) {
+        const result = id ? 'Discussion updated.' : 'Discussion published.';
+        resetEditor(refreshed ? result : result + ' Reload the list to see it.', 'success');
+      }
     } catch (error) {
       if (snapshot !== version) return;
-      status('publish-status', 'Could not publish. Your draft is still in the form. Check your editor access and connection.', 'error');
-      console.warn('Forecast publishing failed:', error.code || error.message);
+      status('publish-status', 'Could not save. Your draft remains in the form. Check editor access and your connection.', 'error');
+      console.warn('Forecast save failed:', error.code || error.message);
     } finally {
-      if (snapshot === version) publishButton.disabled = false;
+      if (snapshot === version) {
+        publishButton.disabled = false;
+        cancelEdit.disabled = false;
+      }
     }
   });
 })();
