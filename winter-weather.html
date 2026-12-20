@@ -84,12 +84,28 @@ footer{max-width:1200px;margin:auto;padding:25px 38px;border-top:1px solid var(-
 @media(max-width:510px){.controls,.result-head,.daily,details,.warning{padding-left:16px;padding-right:16px}.search{align-items:stretch;flex-direction:column}.metric{display:flex;flex-direction:column;text-align:center;padding:24px 16px}.metric h3{font-size:23px}.day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.models{grid-template-columns:1fr}.navlinks{row-gap:9px}.navlinks .contact{padding:7px 9px}.empty{padding:37px 20px}.window-options button{padding:8px 9px}}
 @media(prefers-reduced-motion:no-preference){.gauge{transition:background .2s}}
 </style>
+  <link rel="stylesheet" href="metlabs-header.css?v=20261220">
+  <script src="metlabs-header.js?v=20261220" defer></script>
 </head>
 <body>
 <div class="shell">
-<nav aria-label="Main navigation">
-<a class="brand" href="index.html" aria-label="MetLabs home"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" width="48" height="48" alt="">METLABS</a>
-<div class="navlinks"><a href="radar.html">Radar</a><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics-fixed%20(1).html">Thermodynamics</a><a href="winter-weather.html" aria-current="page">Winter</a><a href="index.html#about">About</a><a class="contact" href="mailto:hello@metlab.us">Get in touch</a></div>
+<nav id="metlabs-site-header" aria-label="Main navigation">
+  <a class="ml-brand" href="index.html" aria-label="MetLabs home" data-page="index">
+    <img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" width="48" height="48" alt="">
+    <span>METLABS</span>
+  </a>
+  <button type="button" class="ml-menu-button" aria-controls="metlabs-nav-links" aria-expanded="false" hidden>
+    <span class="ml-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span> Menu
+  </button>
+  <div id="metlabs-nav-links" class="ml-nav-links">
+    <a href="radar.html" data-page="radar">Radar</a>
+    <a href="forecast.html" data-page="forecast">Forecast</a>
+    <a href="winter-weather.html" data-page="winter-weather" aria-current="page">Winter Weather</a>
+    <a href="analytics.html" data-page="analytics">Analytics</a>
+    <a href="thermodynamics-fixed%20(1).html" data-page="thermodynamics">Thermodynamics</a>
+    <a href="index.html#about" data-page="about">About</a>
+    <a href="mailto:hello@metlab.us" data-page="contact" class="ml-contact">Get in touch</a>
+  </div>
 </nav>
 <main>
 <header><div class="eyebrow">MetLabs · Winter weather</div><h1>Will it snow?</h1><p class="intro">Snow likelihood for a selected location, calculated from forecast atmospheric soundings rather than precomputed snowfall totals.</p></header>
@@ -116,15 +132,16 @@ footer{max-width:1200px;margin:auto;padding:25px 38px;border-top:1px solid var(-
 </div>
 <div class="metric">
 <div id="gauge" class="gauge" aria-hidden="true"><div class="gauge-inner"><span class="percent" id="percent">—</span><span class="gauge-label">snow likelihood</span></div></div>
-<div aria-live="polite"><h3 id="likelihood-title">Likelihood unavailable</h3><p id="window-label" class="window"></p><p id="likelihood-desc"></p><p class="model-note" id="model-note"></p></div>
+<div aria-live="polite"><h3 id="likelihood-title">Likelihood unavailable</h3><p id="window-label" class="window"></p><p id="likelihood-desc"></p><p class="model-note" id="model-note"></p><p class="model-note" id="detail-status"></p></div>
 </div>
 <div class="daily"><h3>Snow likelihood by 24-hour period</h3><div id="daily-grid" class="day-grid"></div></div>
 <details><summary>Forecast methodology and model coverage</summary><div class="details-content">
 <div id="model-cards" class="models"></div>
+<div class="model-card"><b>Detailed GFS sounding check · 25 hPa spacing</b><p id="detail-summary"></p><small>21 pressure levels from 1000 to 500 hPa, plus the surface; below-ground levels excluded. A separate deterministic run, not a probability or an extra ensemble member.</small></div>
 <p><strong>Event definition:</strong> at least one modeled hourly interval with ≥0.1 mm liquid-equivalent precipitation and a snow-supporting wet-bulb profile. Each valid member is evaluated separately. Model fractions are averaged with equal model weight when both are available.</p>
 <p><strong>MetLabs experimental diagnostic:</strong> approximate pressure-aware wet-bulb temperature from temperature and relative humidity; remove below-ground pressure levels; estimate layer thickness from the hypsometric equation; look for a moist, cold ice-source layer (T ≤ −8°C, RH ≥ 80%); integrate positive wet-bulb melting energy below it. A snow-supporting hour requires surface wet-bulb ≤ 1°C and melting energy ≤ 5 J/kg. These thresholds are provisional and have not been calibrated against observations.</p>
-<p><strong>Limitations:</strong> coarse model pressure levels may miss shallow warm or cold layers. Interpolated hourly forecasts and model biases affect results. A non-snow classification does not distinguish rain, ice pellets, freezing rain or mixed precipitation. No actual snowfall accumulation, pavement condition or ice accretion is estimated.</p>
-<p>Profiles: NOAA GEFS and ECMWF IFS ensembles, accessed via <a href="https://open-meteo.com/en/docs/ensemble-api" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Location search: GeoNames via Open-Meteo. The free API is for noncommercial use; model data are not guaranteed continuously available. Physical-method context: <a href="https://repository.library.noaa.gov/view/noaa/60066" target="_blank" rel="noopener noreferrer">Birk et al. (2021)</a>. MetLabs' algorithm is a simplified original screening diagnostic, not an implementation of that revised Bourgouin method.</p>
+<p><strong>Limitations:</strong> the probability still uses the six ensemble pressure levels; they may miss shallow warm or cold layers. The independent deterministic GFS check uses model-supplied 25 hPa pressure fields and applies the same diagnostic for comparison. Even this higher-detail profile can miss thinner layers. Interpolated hourly forecasts and model biases affect results. A non-snow classification does not distinguish rain, ice pellets, freezing rain or mixed precipitation. No actual snowfall accumulation, pavement condition or ice accretion is estimated.</p>
+<p>Profiles: NOAA GEFS and ECMWF IFS ensembles, accessed via <a href="https://open-meteo.com/en/docs/ensemble-api" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Detailed check: <a href="https://open-meteo.com/en/docs/gfs-api" target="_blank" rel="noopener noreferrer">NOAA GFS via Open-Meteo</a>. Location search: GeoNames via Open-Meteo. The free API is for noncommercial use; model data are not guaranteed continuously available. Physical-method context: <a href="https://repository.library.noaa.gov/view/noaa/60066" target="_blank" rel="noopener noreferrer">Birk et al. (2021)</a>. MetLabs' algorithm is a simplified original screening diagnostic, not an implementation of that revised Bourgouin method.</p>
 </div></details>
 <div class="warning">Experimental, uncalibrated ensemble guidance, not an official probability or warning. For travel and safety decisions, consult <a id="official-link" href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">the National Weather Service</a>.</div>
 </div>
@@ -132,8 +149,6 @@ footer{max-width:1200px;margin:auto;padding:25px 38px;border-top:1px solid var(-
 </main>
 <footer><span>© 2026 MET LABS | Forecasting &amp; Analytics</span><span>Experimental winter weather guidance</span></footer>
 </div>
-<!-- The existing navigation remains usable if the shared file is not installed. -->
-<script src="metlabs-header.js" defer></script>
 <script>
 (() => {
 'use strict';
@@ -142,6 +157,12 @@ const MODELS = [
   {id:'ecmwf_ifs025_ensemble', label:'ECMWF IFS 0.25°', expected:51}
 ];
 const LEVELS = [1000,925,850,700,600,500];
+// The ensemble service exposes only these six levels in this layer.
+const DETAIL_LEVELS = Array.from({length:21},(_,i)=>1000-i*25);
+const surfaceVariables = ['precipitation','temperature_2m','relative_humidity_2m','surface_pressure'];
+const variablesFor = levels=>[...surfaceVariables,
+  ...levels.flatMap(p=>['temperature_'+p+'hPa','relative_humidity_'+p+'hPa'])];
+const DETAIL_VARS = variablesFor(DETAIL_LEVELS);
 const VARS = ['precipitation','temperature_2m','relative_humidity_2m','surface_pressure',
   ...LEVELS.flatMap(p => ['temperature_'+p+'hPa','relative_humidity_'+p+'hPa'])];
 const RULES = Object.freeze({precip:0.1, iceTemp:-8, iceRH:80, surfaceTw:1, meltEnergy:5, minimumCoverage:0.75});
@@ -189,7 +210,7 @@ function positiveEnergy(a,b,dz){
 
 // Return true only for precipitation with a snow-supporting profile.
 // False = diagnosed no snow; null = insufficient input (excluded, never counted as no snow).
-function snowHour(get,index){
+function snowHour(get,index,levels=LEVELS){
   const qpf=get('precipitation',index);
   if(!finite(qpf)||qpf<0)return null;
   if(qpf<RULES.precip)return false;
@@ -198,7 +219,7 @@ function snowHour(get,index){
   const tw=wetBulb(t,rh,ps);
   if(tw===null)return null;
   const profile=[{p:ps,t,rh,tw,z:0}];
-  for(const p of LEVELS){
+  for(const p of levels){
     if(p>=ps-1)continue;  // Never use below-ground pressure-level data.
     const tk=get('temperature_'+p+'hPa',index), r=get('relative_humidity_'+p+'hPa',index);
     const w=wetBulb(tk,r,p);
@@ -223,6 +244,43 @@ function ensembleURL(place,model){
   const q=new URLSearchParams({latitude:place.lat.toFixed(4),longitude:place.lon.toFixed(4),models:model.id,
     hourly:VARS.join(','),forecast_days:'9',timezone:'GMT',timeformat:'unixtime',temperature_unit:'celsius',precipitation_unit:'mm',elevation:'nan'});
   return 'https://ensemble-api.open-meteo.com/v1/ensemble?'+q;
+}
+
+// Independent deterministic GFS check. These are additional model-provided
+// pressure-level fields, not interpolated ensemble levels or extra members.
+function detailURL(place){
+  const q=new URLSearchParams({latitude:place.lat.toFixed(4),longitude:place.lon.toFixed(4),models:'gfs_global',
+    hourly:DETAIL_VARS.join(','),forecast_days:'9',timezone:'GMT',timeformat:'unixtime',
+    temperature_unit:'celsius',precipitation_unit:'mm',elevation:'nan'});
+  return 'https://api.open-meteo.com/v1/forecast?'+q;
+}
+function parseDetail(payload){
+  const h=payload?.hourly;
+  if(!h||!Array.isArray(h.time)||!h.time.length||!h.time.every(finite))
+    throw new Error('No detailed GFS soundings returned.');
+  if(!DETAIL_VARS.every(v=>Array.isArray(h[v])))
+    throw new Error('Detailed GFS pressure levels unavailable.');
+  const get=(v,i)=>h[v]?.[i];
+  return {index:new Map(h.time.map((t,i)=>[t,i])),
+    detailed:h.time.map((_,i)=>snowHour(get,i,DETAIL_LEVELS)),
+    coarse:h.time.map((_,i)=>snowHour(get,i,LEVELS)),precip:h.precipitation};
+}
+function detailWindow(data,start,end){
+  if(!data||data.error)return null;
+  let valid=0,snow=0,wet=0,changed=0,compared=0,total=0;
+  for(let time=start+HOUR;time<=end;time+=HOUR){
+    total++;
+    const i=data.index.get(time);
+    if(i===undefined)continue;
+    const d=data.detailed[i],c=data.coarse[i];
+    if(d!==true&&d!==false)continue;
+    valid++;if(d)snow++;
+    if(data.precip[i]>=RULES.precip){
+      wet++;
+      if(c===true||c===false){compared++;if(c!==d)changed++;}
+    }
+  }
+  return {valid,snow,wet,changed,compared,total};
 }
 
 function parseEnsemble(payload,model){
@@ -366,7 +424,7 @@ async function loadPlace(place){
     if(!stored||Date.now()-stored.fetched>10*60*1000){
       const fetched=Date.now();
       const start=Math.ceil(fetched/1000/HOUR)*HOUR;
-      const models=await Promise.all(MODELS.map(async model=>{
+      const modelsRequest=Promise.all(MODELS.map(async model=>{
         try{
           const data=await fetchJSON(ensembleURL(place,model),signal);
           return parseEnsemble(data,model);
@@ -375,7 +433,12 @@ async function loadPlace(place){
           return {model,error:'Soundings unavailable',members:[],index:new Map()};
         }
       }));
-      stored={models,start,fetched};
+      const detailRequest=fetchJSON(detailURL(place),signal).then(parseDetail).catch(err=>{
+        if(err.name==='AbortError')throw err;
+        return {error:'Detailed GFS profiles unavailable'};
+      });
+      const [models,detail]=await Promise.all([modelsRequest,detailRequest]);
+      stored={models,detail,start,fetched};
       if(models.some(m=>!m.error))cache.set(key,stored);
     }
     if(id!==requestNumber)return;
@@ -383,7 +446,9 @@ async function loadPlace(place){
     setResultView('result');
     render();
     const available=state.models.filter(m=>!m.error).length;
-    status(available?'Analysis complete. Change the forecast window to update the result.':'No ensemble soundings were returned. Try another location or retry later.',!available);
+    status(available?'Analysis complete. Change the forecast window to update the result.':
+      state.detail&&!state.detail.error?'Ensemble probability unavailable; the independent detailed GFS check is available below.':
+      'No ensemble soundings were returned. Try another location or retry later.',!available);
   }catch(error){
     if(id===requestNumber&&error.name!=='AbortError'){setResultView('initial');status('Unable to retrieve forecast soundings. Try again.',true);}
   }finally{unlock(id);}
@@ -410,6 +475,16 @@ function render(){
   el('likelihood-title').textContent=out.p==null?'Snow likelihood unavailable':'Snow likelihood: '+formatPct(out.p);
   el('likelihood-desc').textContent=out.p==null?'Not enough complete ensemble members for this window. Missing data are not treated as zero.':'Estimated chance of at least one snow-supporting precipitation period at this model grid point.';
   el('model-note').textContent=out.usable===2?'Two-model ensemble diagnostic · Uncalibrated':out.usable===1?'Single-model diagnostic · Other model unavailable for this window': 'Insufficient model coverage';
+  const detail=detailWindow(state.detail,start,end);
+  const complete=detail&&detail.total>0&&detail.valid===detail.total;
+  const detailLabel=detail&&detail.snow>0?'Snow-supporting profile detected':
+    complete?(detail.wet===0?'No modeled precipitation':'No snow-supporting profile detected'):
+    'Incomplete or unavailable';
+  el('detail-status').textContent='Detailed GFS check: '+detailLabel;
+  el('detail-summary').textContent=detail?
+    detail.valid+' / '+detail.total+' hours evaluated · '+detail.snow+' snow-supporting hours'+
+    (detail.compared?' · Detailed vs. coarse GFS classification changed in '+detail.changed+' / '+detail.compared+' comparable precipitating hours.':'.'):
+    'Detailed GFS sounding data could not be retrieved.';
   const official=el('official-link');
   official.href=state.place.us?'https://forecast.weather.gov/MapClick.php?lat='+state.place.lat.toFixed(4)+'&lon='+state.place.lon.toFixed(4):'https://www.weather.gov/';
   document.querySelectorAll('[data-hours]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.hours)===hours)));

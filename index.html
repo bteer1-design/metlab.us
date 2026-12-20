@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="MetLabs — meteorological data, forecasting tools, and atmospheric research." />
   <title>MetLabs</title>
-    <script src="metlabs-header.js" defer></script>
-  
-  <style>
+<style>
     :root {
       --navy: #071b38;
       --navy-deep: #02091a;
@@ -198,23 +196,29 @@
     }
   @media(max-width:780px){nav,.navlinks{flex-wrap:wrap}.navlinks{row-gap:10px}}
   </style>
+  <link rel="stylesheet" href="metlabs-header.css?v=20261220">
+  <script src="metlabs-header.js?v=20261220" defer></script>
 </head>
 <body>
   <div class="shell">
-    <nav aria-label="Main navigation">
-      <a class="brand" href="index.html" aria-label="MetLabs home">
-        <img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt="MetLabs logo" />
-        <span class="brand-name">METLABS</span>
-      </a>
-      <div class="navlinks"><a href="radar.html">Radar</a>
-        <a href="./forecast.html">Forecast</a>
-        <a href="winter-weather.html" data-page="winter-weather">Winter</a>
-        <a href="analytics.html">Analytics</a>
-        <a href="thermodynamics-fixed (1).html">Thermodynamics</a>
-        <a href="index.html#about">About</a>
-        <a class="nav-cta" href="mailto:hello@metlab.us">Get in touch</a>
-      </div>
-    </nav>
+    <nav id="metlabs-site-header" aria-label="Main navigation">
+  <a class="ml-brand" href="index.html" aria-label="MetLabs home" data-page="index" aria-current="page">
+    <img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" width="48" height="48" alt="">
+    <span>METLABS</span>
+  </a>
+  <button type="button" class="ml-menu-button" aria-controls="metlabs-nav-links" aria-expanded="false" hidden>
+    <span class="ml-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span> Menu
+  </button>
+  <div id="metlabs-nav-links" class="ml-nav-links">
+    <a href="radar.html" data-page="radar">Radar</a>
+    <a href="forecast.html" data-page="forecast">Forecast</a>
+    <a href="winter-weather.html" data-page="winter-weather">Winter Weather</a>
+    <a href="analytics.html" data-page="analytics">Analytics</a>
+    <a href="thermodynamics-fixed%20(1).html" data-page="thermodynamics">Thermodynamics</a>
+    <a href="index.html#about" data-page="about">About</a>
+    <a href="mailto:hello@metlab.us" data-page="contact" class="ml-contact">Get in touch</a>
+  </div>
+</nav>
 
     <main id="top">
       <section class="hero" aria-labelledby="hero-title">

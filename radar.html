@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weather Radar | MetLabs</title>
 <link rel="stylesheet" href="leaflet.css">
-  <script src="metlabs-header.js" defer></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#041322;color:#f6faff;font:16px Arial,Helvetica,sans-serif}
 header,main{max-width:1440px;margin:auto}header,nav,.heading,.tools,.brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -203,9 +202,27 @@ button.point-action{border:1px solid #52758d;background:#112e45;color:white;padd
 #outlook-legend { display: flex; gap: 6px; flex-wrap: wrap; }
 #outlook-legend span { border-left: 5px solid; background: #18334a; padding: 4px 7px; font-size: 12px; }
 </style>
+  <link rel="stylesheet" href="metlabs-header.css?v=20261220">
+  <script src="metlabs-header.js?v=20261220" defer></script>
 </head><body>
-<header><a class="brand" href="index.html"><img alt="" src="Met%20Labs%20Storm%20Cloud%20Logo.webp">METLABS</a>
-<nav aria-label="Main navigation"><a href="radar.html" aria-current="page">Radar</a><a href="forecast.html">Forecast</a><a href="analytics.html">Analytics</a><a href="thermodynamics-fixed (1).html">Thermodynamics</a></nav></header>
+<nav id="metlabs-site-header" aria-label="Main navigation">
+  <a class="ml-brand" href="index.html" aria-label="MetLabs home" data-page="index">
+    <img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" width="48" height="48" alt="">
+    <span>METLABS</span>
+  </a>
+  <button type="button" class="ml-menu-button" aria-controls="metlabs-nav-links" aria-expanded="false" hidden>
+    <span class="ml-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span> Menu
+  </button>
+  <div id="metlabs-nav-links" class="ml-nav-links">
+    <a href="radar.html" data-page="radar" aria-current="page">Radar</a>
+    <a href="forecast.html" data-page="forecast">Forecast</a>
+    <a href="winter-weather.html" data-page="winter-weather">Winter Weather</a>
+    <a href="analytics.html" data-page="analytics">Analytics</a>
+    <a href="thermodynamics-fixed%20(1).html" data-page="thermodynamics">Thermodynamics</a>
+    <a href="index.html#about" data-page="about">About</a>
+    <a href="mailto:hello@metlab.us" data-page="contact" class="ml-contact">Get in touch</a>
+  </div>
+</nav>
 <main><div class="heading"><div><h1>Weather radar</h1><p>Weather radar products · Contiguous United States</p></div>
 <label>Map view <select id="region"><option>Charlotte</option><option>Carolinas</option><option>Contiguous U.S.</option></select></label></div>
 <div id="workspace"><section class="panel" aria-label="Interactive radar"><div class="radar-header">
