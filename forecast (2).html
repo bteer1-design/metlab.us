@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Regional forecast discussions from MetLabs: the reasoning, expected impacts, and confidence behind the forecast." />
+  <title>Forecast Discussions | MetLabs</title>
+<style>
+    :root {
+      color-scheme: dark;
+      --navy: #071b38;
+      --navy-deep: #02091a;
+      --blue: #1688ff;
+      --blue-bright: #54b4ff;
+      --cyan: #67d9e8;
+      --white: #f7f9fc;
+      --muted: #9db2ca;
+      --line: rgba(99, 164, 222, .23);
+      --panel: rgba(7, 27, 56, .76);
+      --green: #6fe0b0;
+      --amber: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(circle at 78% 12%, rgba(22, 136, 255, .16), transparent 28rem),
+        linear-gradient(145deg, var(--navy-deep), var(--navy));
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, select, input, textarea { font: inherit; }
+    .shell { max-width: 1440px; min-height: 100vh; margin: auto; }
+    nav { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 38px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 48px; width: 48px; object-fit: contain; }
+    .brand-name { font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
+    .navlinks { display: flex; align-items: center; gap: 28px; font-size: 13px; font-weight: 700; }
+    .navlinks a { color: var(--muted); }
+    .navlinks a:hover, .navlinks a[aria-current="page"] { color: var(--white); }
+    .nav-cta { padding: 12px 18px; border: 1px solid var(--blue); border-radius: 999px; color: var(--white) !important; }
+    main { padding: 72px 38px 86px; }
+    .page-heading { max-width: 850px; margin-bottom: 42px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--blue-bright); font: 12px monospace; letter-spacing: 2px; text-transform: uppercase; }
+    .eyebrow::before { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-bright); content: ""; }
+    h1 { margin: 22px 0 18px; font-size: clamp(48px, 7vw, 82px); line-height: .96; letter-spacing: -.065em; }
+    .page-heading p { max-width: 680px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
+    .desk { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 24px 80px rgba(0, 0, 0, .2); }
+    .desk-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 28px; border-bottom: 1px solid var(--line); }
+    .desk-head h2 { margin: 0; font-size: 18px; }
+    .desk-label { color: var(--muted); font: 11px monospace; letter-spacing: 1.3px; text-transform: uppercase; }
+    .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 18px 28px; border-bottom: 1px solid var(--line); }
+    .filter-label { margin-right: 5px; color: var(--muted); font: 11px monospace; letter-spacing: 1px; text-transform: uppercase; }
+    .region-filter { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+    .region-filter:hover, .region-filter[aria-pressed="true"] { border-color: var(--blue); background: rgba(22, 136, 255, .15); color: var(--white); }
+    .discussion-list { display: grid; gap: 16px; padding: 24px 28px 30px; }
+    .discussion { padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: rgba(2, 9, 26, .28); }
+    .discussion-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
+    .region-name { margin: 0 0 8px; color: var(--cyan); font: 12px monospace; letter-spacing: 1.5px; text-transform: uppercase; }
+    .discussion h3 { margin: 0; font-size: clamp(21px, 3vw, 29px); line-height: 1.2; letter-spacing: -.035em; }
+    .confidence { flex: 0 0 auto; padding: 7px 10px; border: 1px solid rgba(111, 224, 176, .35); border-radius: 999px; color: var(--green); font: 11px monospace; letter-spacing: .8px; text-transform: uppercase; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 20px; color: var(--muted); font: 12px monospace; }
+    .meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .meta span::before { width: 5px; height: 5px; border-radius: 50%; background: var(--blue-bright); content: ""; }
+    .discussion-body { max-width: 900px; color: #dce8f5; font-size: 15px; line-height: 1.78; }
+    .discussion-body p { margin: 0 0 15px; }
+    .discussion-body p:last-child { margin-bottom: 0; }
+    .discussion-body h4 { margin: 22px 0 8px; color: var(--white); font-size: 13px; font-family: monospace; letter-spacing: 1px; text-transform: uppercase; }
+    .discussion-body ul { margin: 8px 0 16px; padding-left: 21px; }
+    .discussion-body li { margin: 5px 0; }
+    .empty { padding: 52px 24px; text-align: center; }
+    .empty-mark { display: grid; width: 48px; height: 48px; margin: 0 auto 17px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--blue-bright); font-size: 22px; }
+    .empty h3 { margin: 0 0 10px; font-size: 22px; }
+    .empty p { max-width: 570px; margin: 0 auto; color: var(--muted); line-height: 1.65; }
+    .empty code { color: var(--cyan); font-size: .92em; }
+    .guidance { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+    .guide-card { padding: 23px 24px; border: 1px solid var(--line); border-radius: 14px; background: rgba(7, 27, 56, .58); }
+    .guide-card h2 { margin: 0 0 12px; font-size: 16px; }
+    .guide-card p, .guide-card li { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .guide-card p { margin: 0; }
+    .guide-card ul { margin: 0; padding-left: 19px; }
+    .guide-card li + li { margin-top: 5px; }
+    .contact-link { display: inline-block; margin-top: 15px; color: var(--blue-bright); font-size: 13px; font-weight: 700; }
+    .contact-link:hover { color: var(--white); }
+    .desk-note { padding: 15px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.55; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 38px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .footer-meta { display: flex; align-items: center; gap: 22px; }
+    [hidden] { display: none !important; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+    @media (max-width: 760px) {
+      nav { padding: 18px 22px; gap: 12px; }
+      .brand img { height: 40px; width: 40px; }
+      .navlinks { gap: 14px; font-size: 12px; }
+      .navlinks a[href="index.html#about"] { display: none; }
+      .nav-cta { padding: 10px 12px; }
+      main { padding: 56px 22px 66px; }
+      .desk-head { align-items: flex-start; flex-direction: column; padding: 20px; }
+      .filters { padding: 16px 20px; }
+      .discussion-list { padding: 18px 20px 22px; }
+      .discussion { padding: 20px; }
+      .guidance { grid-template-columns: 1fr; }
+      .desk-note { padding: 15px 20px; }
+      footer { padding: 22px; }
+    }
+    @media (max-width: 520px) {
+      .discussion-top { flex-direction: column; }
+      .confidence { order: -1; }
+    }
+    @media (max-width: 420px) {
+      .brand-name { display: none; }
+      .navlinks { gap: 10px; font-size: 11px; }
+      .nav-cta { padding: 9px 10px; }
+      .page-heading p { font-size: 16px; }
+      footer { align-items: flex-start; flex-direction: column; }
+      .footer-meta { flex-wrap: wrap; gap: 12px; }
+    }
+    .access-card { max-width: 500px; margin-bottom: 24px; padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 24px 80px rgba(0,0,0,.22); }
+    .access-card h2, .editor h2 { margin: 0 0 12px; font-size: 24px; letter-spacing: -.5px; }
+    .access-description, .field-hint { color: var(--muted); line-height: 1.6; margin: 0 0 20px; font-size: 14px; }
+    .form-stack { display: grid; gap: 17px; }
+    .form-grid { display: grid; gap: 17px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .field { display: grid; gap: 8px; min-width: 0; }
+    .field label { color: var(--white); font-size: 13px; font-weight: 700; }
+    .field input, .field textarea, .field select { width: 100%; color: var(--white); border: 1px solid var(--line); background: var(--navy-deep); padding: 12px; border-radius: 8px; outline-offset: 3px; }
+    .field textarea { min-height: 100px; resize: vertical; line-height: 1.55; }
+    #post-body { min-height: 245px; }
+    .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--blue-bright); }
+    .action { border: 1px solid var(--blue); background: var(--blue); color: white; border-radius: 9px; padding: 12px 18px; cursor: pointer; font-weight: 700; }
+    .action.secondary { background: transparent; border-color: var(--line); }
+    .action:disabled { opacity: .5; cursor: not-allowed; }
+    .action:not(:disabled):hover { background: #126fd5; }
+    .action.secondary:not(:disabled):hover { background: rgba(22,136,255,.15); }
+    .status { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+    .status:not(:empty) { padding: 10px 12px; border-radius: 7px; background: rgba(22,136,255,.08); }
+    .status[data-kind="error"]:not(:empty) { color: #ffb5b5; background: rgba(255,93,93,.10); }
+    .status[data-kind="success"]:not(:empty) { color: var(--green); background: rgba(111,224,176,.08); }
+    .staff-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+    .staff-bar span { color: var(--muted); font: 12px monospace; }
+    .discussion-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+    .discussion-actions .action { padding: 8px 13px; font-size: 13px; }
+    .account-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 16px 20px; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    .account-info { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+    .account-info strong { font-size: 14px; }
+    .account-info span { color: var(--cyan); font: 11px monospace; text-transform: uppercase; letter-spacing: 1px; }
+    .editor { padding: 28px; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+    .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .form-actions .status { flex: 1; min-width: 180px; }
+    .discussion-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .discussion h3, .discussion-body, .region-name { overflow-wrap: anywhere; }
+    .desk-error { margin: 18px 28px; }
+    .desk-error button { margin-top: 12px; }
+    @media (max-width: 600px) {
+      .access-card, .editor { padding: 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .desk-error { margin: 16px 20px; }
+    }
+  @media(max-width:780px){nav,.navlinks{flex-wrap:wrap}.navlinks{row-gap:10px}}
+    /* Forecast desk editor and consistent publication headers */
+    .page-heading { margin-bottom: 32px; }
+    .page-heading h1 { font-size: clamp(42px,6vw,72px); }
+    .editor-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+    .editor-head h2 { margin:0 0 7px; }
+    .editor-head p { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+    .editor-mode { color:var(--cyan); font:11px monospace; letter-spacing:.9px; text-transform:uppercase; }
+    .editor-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,280px); gap:24px; align-items:start; }
+    .editor-section { display:grid; gap:14px; }
+    .editor-section h3 { margin:0; font-size:15px; font-weight:750; }
+    .editor-section + .editor-section { border-top:1px solid var(--line); padding-top:19px; }
+    .form-grid.three {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);}
+    .field-span { grid-column:1/-1; }
+    .field .hint { margin:0; color:var(--muted); font-size:12px; line-height:1.4; }
+    .date-range { display:grid; grid-template-columns:1fr 1fr; gap:12px; min-width:0; }
+    .date-range label { display:grid; gap:7px; color:var(--muted); font-size:12px; }
+    input[type="date"] { min-width:0; min-height:44px; }
+    .tag-tray, .suggested-tags, .post-tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag-tray:empty::before { content:"No regions selected"; color:var(--muted); font-size:12px; padding:6px 0; }
+    .region-chip { display:inline-flex; align-items:center; gap:6px; max-width:100%; border:1px solid #346a96; border-radius:999px; padding:5px 10px; color:#bbebff; background:#0e3658; font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
+    button.region-chip { cursor:pointer; font-weight:650; }
+    .region-chip:hover { border-color:var(--cyan); }
+    .tag-suggestion { border:1px solid var(--line); border-radius:999px; padding:6px 10px; background:transparent; color:var(--muted); cursor:pointer; font-size:12px; }
+    .tag-suggestion[aria-pressed="true"] { color:var(--cyan); border-color:#346a96; background:#0e3658; }
+    .tag-entry { display:flex; align-items:center; gap:8px; }
+    .tag-entry input { flex:1; min-width:0; }
+    .tag-entry .action { white-space:nowrap; padding:12px 14px; }
+    .editor-sidebar { min-width:0; background:#07172d; border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .draft-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:13px; }
+    .draft-heading h3 { font-size:15px; margin:0; }
+    .draft-count { color:var(--muted); font-size:12px; }
+    .draft-list { display:grid; gap:8px; }
+    .draft-row { border:1px solid var(--line); border-radius:9px; padding:11px; background:#081c34; min-width:0; }
+    .draft-row.is-active { border-color:var(--blue-bright); }
+    .draft-row h4 { font-size:13px; margin:0 0 6px; overflow-wrap:anywhere; }
+    .draft-row p { font-size:11px; line-height:1.4; color:var(--muted); margin:0 0 9px; }
+    .draft-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+    .draft-buttons .action { padding:7px 10px; font-size:12px; }
+    .draft-buttons .draft-delete { color:#ffb6b6; }
+    .draft-empty { color:var(--muted); font-size:12px; line-height:1.5; margin:0; }
+    .draft-sidebar-note { margin:14px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .header-preview { border:1px solid var(--line); background:#08182e; border-radius:11px; padding:15px 17px; }
+    .preview-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin:0 0 10px; }
+    .issue-line { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 9px; }
+    .issue-kicker { color:var(--blue-bright); font:11px monospace; font-weight:bold; letter-spacing:1.1px; text-transform:uppercase; }
+    .issue-badge { color:#c5eaff; border:1px solid #346a96; border-radius:5px; background:#112e4d; font:11px monospace; padding:4px 7px; white-space:nowrap; }
+    .header-preview h4 { font-size:19px; margin:0 0 10px; line-height:1.2; overflow-wrap:anywhere; }
+    .preview-period { color:var(--muted); font-size:12px; margin:10px 0 0; }
+    .discussion { padding:0; overflow:hidden; }
+    .discussion-top { padding:23px 24px 18px; margin:0; align-items:flex-start; border-bottom:1px solid var(--line); background:linear-gradient(120deg,#0e2946,#0a1a30); }
+    .discussion-top > div { min-width:0; flex:1; }
+    .discussion-top h3 { font-size:clamp(21px,3vw,29px); margin:0 0 13px; }
+    .discussion .meta { margin:0; padding:14px 24px; border-bottom:1px solid var(--line); gap:10px 22px; }
+    .meta > span { display:grid; gap:4px; font:12px Arial,Helvetica,sans-serif; color:#ddebf9; }
+    .discussion .meta span::before { display:none; }
+    .meta-key { color:var(--muted); font:10px monospace; text-transform:uppercase; letter-spacing:.7px; }
+    .discussion-body { max-width:none; padding:20px 24px 24px; }
+    .discussion-body .synopsis { margin:0 0 18px; padding:12px 15px; border-left:3px solid var(--blue-bright); background:rgba(22,136,255,.08); border-radius:0 7px 7px 0; }
+    .discussion-actions { margin:0; padding:0 24px 20px; }
+    .confidence[data-level="Low"] { color:#ffb7ab; border-color:#935b58; }
+    .confidence[data-level="Moderate"],.confidence[data-level="Mixed"] { color:var(--amber); border-color:#7a6550; }
+    .confidence[data-level="Not specified"] { color:var(--muted); border-color:var(--line); }
+    #schema-notice { margin:0 0 17px; }
+    @media (max-width:1000px) { .editor-layout { grid-template-columns:1fr; } .editor-sidebar { grid-row:2; } .draft-list { grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); } }
+    @media (max-width:660px) { .form-grid.three {grid-template-columns:1fr;} .discussion-top {padding:19px 17px 15px;} .discussion .meta {padding:13px 17px;} .discussion-body {padding:16px 17px 19px;} .discussion-actions {padding:0 17px 16px;} .date-range {grid-template-columns:1fr;} .form-actions .status{ flex-basis:100%; } .editor-layout{gap:18px;} }
+  </style>
+  <link rel="stylesheet" href="metlabs-header.css?v=20261220">
+  <script src="metlabs-header.js?v=20261220" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <nav id="metlabs-site-header" aria-label="Main navigation">
+  <a class="ml-brand" href="index.html" aria-label="MetLabs home" data-page="index">
+    <img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" width="48" height="48" alt="">
+    <span>METLABS</span>
+  </a>
+  <button type="button" class="ml-menu-button" aria-controls="metlabs-nav-links" aria-expanded="false" hidden>
+    <span class="ml-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span> Menu
+  </button>
+  <div id="metlabs-nav-links" class="ml-nav-links">
+    <a href="radar.html" data-page="radar">Radar</a>
+    <a href="forecast.html" data-page="forecast" aria-current="page">Forecast</a>
+    <a href="winter-weather.html" data-page="winter-weather">Winter Weather</a>
+    <a href="analytics.html" data-page="analytics">Analytics</a>
+    <a href="thermodynamics-fixed%20(1).html" data-page="thermodynamics">Thermodynamics</a>
+    <a href="index.html#about" data-page="about">About</a>
+    <a href="mailto:hello@metlab.us" data-page="contact" class="ml-contact">Get in touch</a>
+  </div>
+</nav>
+
+    <main>
+      <header class="page-heading">
+        <div class="eyebrow">MetLabs · Forecast desk</div>
+        <h1>Forecast discussions.</h1>
+        <p>Detailed weather outlooks, forecast reasoning, timing, and expected regional impacts from the MetLabs forecast desk.</p>
+      </header>
+
+      <div class="staff-bar">
+        <span>Forecast discussions · Public access</span>
+        <button class="action secondary" id="staff-login-toggle" type="button" aria-expanded="false" aria-controls="access-card">Staff sign in</button>
+      </div>
+      <section class="access-card" id="access-card" hidden aria-labelledby="access-title">
+        <h2 id="access-title">Editor sign in</h2>
+        <p class="access-description">Discussions are public. Authorized MetLabs editors can sign in to publish and edit outlooks.</p>
+        <form id="login-form" class="form-stack">
+          <div class="field"><label for="login-email">Email address</label><input id="login-email" type="email" autocomplete="username" required maxlength="320" /></div>
+          <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required /></div>
+          <button class="action" id="login-button" type="submit" disabled>Sign in</button>
+          <p class="status" id="login-status" role="status" aria-live="polite">Connecting to Forecast…</p>
+        </form>
+        <p class="field-hint" style="margin:18px 0 0">Need access? <a class="contact-link" style="margin:0" href="mailto:hello@metlab.us?subject=Forecast%20Desk%20Access">Contact MetLabs</a>.</p>
+      </section>
+
+      <div id="forecast-content">
+        <div class="account-bar" id="account-bar" hidden>
+          <div class="account-info"><strong id="account-email"></strong><span id="account-role">Forecast reader</span></div>
+          <button class="action secondary" id="signout-button" type="button">Sign out</button>
+          <p class="status" id="account-status" role="status" aria-live="polite"></p>
+        </div>
+        <section class="editor" id="editor" hidden aria-labelledby="editor-title">
+          <div class="editor-head">
+            <div><div class="editor-mode" id="editor-mode">New discussion</div><h2 id="editor-title">Forecast editor</h2><p>Write a discussion, save it privately, or publish it to the public desk.</p></div>
+            <button class="action secondary" id="new-discussion" type="button">New discussion</button>
+          </div>
+          <p class="status" id="schema-notice" role="status" hidden></p>
+          <div class="editor-layout">
+            <form class="form-stack" id="publish-form" novalidate>
+              <section class="editor-section" aria-labelledby="details-title">
+                <h3 id="details-title">Discussion details</h3>
+                <div class="form-grid">
+                  <div class="field field-span"><label for="post-title">Discussion title</label><input id="post-title" maxlength="160" placeholder="Winter Weather Outlook" /></div>
+                  <div class="field"><label for="post-issue">Issuance version</label><select id="post-issue"><option value="">Select issuance version</option></select><input id="post-issue-custom" type="text" inputmode="decimal" maxlength="9" placeholder="e.g. 5.0" aria-label="Custom issuance version" hidden /></div>
+                  <div class="field"><label for="post-confidence">Forecast confidence</label><select id="post-confidence"><option value="">Choose confidence</option><option value="Low">Low</option><option value="Moderate">Moderate</option><option value="High">High</option><option value="Mixed">Mixed</option><option value="Not specified">Not specified</option></select></div>
+                  <div class="field field-span"><label id="region-tag-label" for="region-input">Region tags</label><div class="tag-tray" id="selected-tags" aria-label="Selected region tags"></div>
+                    <div class="suggested-tags" id="suggested-tags" aria-label="Suggested regions"></div>
+                    <div class="tag-entry"><input id="region-input" maxlength="80" placeholder="Create your own region tag…" /><button class="action secondary" id="add-tag" type="button">Add tag</button></div>
+                    <p class="hint" id="tag-hint">Select multiple regions or add your own. Up to 10 tags.</p>
+                  </div>
+                  <div class="field field-span"><label id="period-label">Valid period</label><div class="date-range" role="group" aria-labelledby="period-label"><label for="post-start">Start date<input type="date" id="post-start" /></label><label for="post-end">End date<input type="date" id="post-end" /></label></div><p class="hint" id="date-hint">Choose the first and last calendar dates, inclusive.</p></div>
+                </div>
+                <div class="header-preview" aria-label="Publication header preview">
+                  <p class="preview-label">Header preview</p>
+                  <div class="issue-line"><span class="issue-kicker">Weather discussion</span><span id="preview-issue" class="issue-badge" hidden></span></div>
+                  <h4 id="preview-title">Discussion title</h4>
+                  <div class="post-tags" id="preview-tags"></div>
+                  <p class="preview-period" id="preview-period">Valid period not selected</p>
+                </div>
+              </section>
+              <section class="editor-section" aria-labelledby="content-title">
+                <h3 id="content-title">Forecast content</h3>
+                <div class="field"><label for="post-synopsis">Synopsis</label><textarea id="post-synopsis" maxlength="600" placeholder="Briefly summarize the main forecast takeaway."></textarea></div>
+                <div class="field"><label for="post-body">Forecast discussion</label><textarea id="post-body" maxlength="20000" placeholder="Write the full discussion, including timing, impacts, and uncertainty."></textarea></div>
+              </section>
+              <div class="form-actions"><button class="action" id="publish-button" type="submit">Publish discussion</button><button class="action secondary" id="save-draft" type="button">Save draft</button><button class="action secondary" id="cancel-edit" type="button" hidden>Close editor</button><p id="publish-status" class="status" role="status" aria-live="polite"></p></div>
+            </form>
+            <aside class="editor-sidebar" aria-labelledby="drafts-title">
+              <div class="draft-heading"><h3 id="drafts-title">My drafts</h3><span class="draft-count" id="draft-count">0</span></div>
+              <div class="draft-list" id="draft-list"><p class="draft-empty">No saved drafts yet.</p></div>
+              <p class="status" id="draft-status" role="status" aria-live="polite"></p>
+              <p class="draft-sidebar-note">Private to your editor account. Drafts are never shown in the public discussion list.</p>
+            </aside>
+          </div>
+        </section>
+
+      <section class="desk" aria-labelledby="desk-title">
+        <div class="desk-head">
+          <h2 id="desk-title">Latest regional discussions</h2>
+          <span class="desk-label" id="discussion-count" aria-live="polite">Loading discussions…</span>
+        </div>
+        <div class="filters" id="region-filters" hidden aria-label="Filter forecast discussions by region">
+          <span class="filter-label">Filter by region tag</span>
+        </div>
+        <div class="discussion-list" id="discussion-list" hidden aria-live="polite"></div>
+        <div class="desk-error" id="desk-error" hidden><p class="status" id="desk-status" role="status" aria-live="polite"></p><button class="action secondary" id="retry-button" type="button">Reload discussions</button></div>
+        <div class="empty" id="empty-state" hidden>
+          <div class="empty-mark" aria-hidden="true">↗</div>
+          <h3 id="empty-title">No discussions posted yet</h3>
+          <p id="empty-copy">New regional outlooks will appear here once an editor publishes them.</p>
+        </div>
+        <div class="desk-note">MetLabs forecast discussions are editorial outlooks, not official National Weather Service products or warnings. Always follow official alerts and local emergency guidance.</div>
+      </section>
+
+      </div>
+    </main>
+
+    <footer>
+      <a class="brand" href="index.html" aria-label="MetLabs home">
+        <img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt="" />
+        <span class="brand-name">METLABS</span>
+      </a>
+      <div class="footer-meta">
+        <span>© 2026 MetLabs. Read the sky. Lead ahead.</span>
+        <span>Website version 1.0.0</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=public-20261218"></script>
+  <script>
+(() => {
+'use strict';
+const el=id=>document.getElementById(id);
+const authCard=el('access-card'), toggle=el('staff-login-toggle'),accountBar=el('account-bar'),editor=el('editor');
+const loginForm=el('login-form'),publishForm=el('publish-form'),loginButton=el('login-button'),publishButton=el('publish-button'),signoutButton=el('signout-button'),cancelEdit=el('cancel-edit'),saveDraftButton=el('save-draft'),newButton=el('new-discussion');
+const filterContainer=el('region-filters'),discussionList=el('discussion-list'),emptyState=el('empty-state'),deskError=el('desk-error'),countLabel=el('discussion-count'),retryButton=el('retry-button');
+const config=window.METLABS_SUPABASE||{};
+const baseColumns='id, title, region, valid_period, confidence, synopsis, body, created_at, updated_at';
+const columns=baseColumns+', issuance_version, region_tags, valid_start, valid_end';
+const draftColumns='id, discussion_id, content, created_at, updated_at';
+const presetRegions=['National','Great Plains','Midwest','Southeast','Northeast','Southwest','Pacific Northwest','Mid-Atlantic','Rockies','Southern Plains','Northern Plains','New England'];
+const confidenceOptions=['Low','Moderate','High','Mixed','Not specified'];
+const versionPattern=/^\d{1,4}\.\d{1,4}$/;
+const issueOptions=Array.from({length:40},(_,i)=>(1+Math.floor(i/10))+'.'+(i%10));
+let client,activeUser=null,canPublish=false,version=0,listVersion=0,draftListVersion=0,posts=[],drafts=[],listLoaded=false,metadataReady=false,draftReady=false,selectedRegion=null,pendingSessionUser=null;
+let editingId=null,activeDraftId=null,activeDraftUpdated=null,legacyPeriod='',tags=[],baseline='',busy=false;
+
+function status(id,message,kind=''){const target=el(id);target.textContent=message;target.dataset.kind=kind;}
+function make(parent,tag,className,value=''){const node=document.createElement(tag);if(className)node.className=className;node.textContent=value;parent.append(node);return node;}
+function showLogin(open){authCard.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Hide sign in':'Staff sign in';}
+toggle.addEventListener('click',()=>{showLogin(authCard.hidden);if(!authCard.hidden)el('login-email').focus();});
+function getPublicKey(){
+ const key=String(config.publishableKey||'').trim();
+ if(key.startsWith('sb_publishable_')&&key.length>'sb_publishable_'.length)return key;
+ try{const payload=key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');if(key.split('.').length===3&&JSON.parse(atob(payload)).role==='anon')return key;}catch(_){}
+ return null;
+}
+function getProjectUrl(){try{const u=new URL(String(config.url||'').trim());if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash||/YOUR_PROJECT_REF/i.test(u.hostname))return null;return u.origin;}catch(_){return null;}}
+function issueDate(value){const d=new Date(value);return !value||Number.isNaN(d.getTime())?'Time not specified':d.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';}
+function dateValue(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return '';
+ const d=new Date(value+'T00:00:00Z');
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value?value:'';
+}
+function dateLabel(value,opts){return new Intl.DateTimeFormat('en-US',{...opts,timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));}
+function formatPeriod(start,end){
+ start=dateValue(start);end=dateValue(end);if(!start||!end||end<start)return '';
+ if(start===end)return dateLabel(start,{month:'short',day:'numeric',year:'numeric'});
+ if(start.slice(0,7)===end.slice(0,7))return dateLabel(start,{month:'short',day:'numeric'})+'–'+Number(end.slice(8))+', '+start.slice(0,4);
+ if(start.slice(0,4)===end.slice(0,4))return dateLabel(start,{month:'short',day:'numeric'})+' – '+dateLabel(end,{month:'short',day:'numeric',year:'numeric'});
+ return dateLabel(start,{month:'short',day:'numeric',year:'numeric'})+' – '+dateLabel(end,{month:'short',day:'numeric',year:'numeric'});
+}
+function cleanTags(values){
+ const out=[],seen=new Set();
+ for(const v of Array.isArray(values)?values:[]){
+  if(typeof v!=='string')continue;
+  const t=v.trim().replace(/\s+/g,' ');const k=t.toLowerCase();
+  if(!t||t.length>80||seen.has(k))continue;
+  out.push(t);seen.add(k);if(out.length===10)break;
+ }
+ return out;
+}
+function postTags(post){return cleanTags(Array.isArray(post.region_tags)&&post.region_tags.length?post.region_tags:String(post.region||'').split(/\s*\/\s*|;\s*/));}
+function postHeading(post){
+ const raw=String(post.title||'');
+ const m=raw.match(/^(?:Weather\s+Discussion\s*[|—–:-]\s*)?Issue\s+(\d{1,4}\.\d{1,4})(?:\s*[|—–:-]\s*(.*))?$/i);
+ return {issue:post.issuance_version||m?.[1]||'',title:m?.[2]?.trim()||raw};
+}
+function postPeriod(post){return formatPeriod(post.valid_start,post.valid_end)||post.valid_period||'Not specified';}
+
+const issueSelect=el('post-issue');
+for(let major=1;major<=4;major++){
+ const group=document.createElement('optgroup');group.label='Issue '+major+'.x';
+ for(let minor=0;minor<=9;minor++){const value=major+'.'+minor;const opt=make(group,'option','',value);opt.value=value;}
+ issueSelect.append(group);
+}
+const customOpt=make(issueSelect,'option','','Custom version…');customOpt.value='custom';
+function getIssue(){return issueSelect.value==='custom'?el('post-issue-custom').value.trim():issueSelect.value;}
+function setIssue(value){
+ value=String(value||'');issueSelect.value=issueOptions.includes(value)?value:value?'custom':'';
+ el('post-issue-custom').value=value&&!issueOptions.includes(value)?value:'';
+ el('post-issue-custom').hidden=issueSelect.value!=='custom';
+}
+function capture(){
+ return {title:el('post-title').value.trim(),issuance_version:getIssue(),region_tags:[...tags],valid_start:el('post-start').value,valid_end:el('post-end').value,legacy_period:legacyPeriod,confidence:el('post-confidence').value,synopsis:el('post-synopsis').value.trim(),body:el('post-body').value.trim()};
+}
+function fingerprint(){return JSON.stringify(capture())+'|'+el('region-input').value.trim();}
+function hasUnsaved(){return fingerprint()!==baseline;}
+function confirmReplace(){return !hasUnsaved()||window.confirm('You have unsaved changes. Discard those changes and continue?');}
+function meaningful(data){return Boolean(data.title||data.issuance_version||data.region_tags.length||data.valid_start||data.valid_end||data.confidence||data.synopsis||data.body);}
+
+function updatePreview(){
+ const p=capture();
+ el('preview-title').textContent=p.title||'Discussion title';
+ el('preview-issue').hidden=!p.issuance_version;el('preview-issue').textContent='Issue '+p.issuance_version;
+ const wrap=el('preview-tags');wrap.replaceChildren();for(const t of tags)make(wrap,'span','region-chip',t);
+ el('preview-period').textContent='Valid: '+(formatPeriod(p.valid_start,p.valid_end)||(!p.valid_start&&!p.valid_end&&legacyPeriod)||'Select a date range');
+}
+function renderTags(){
+ const tray=el('selected-tags');tray.replaceChildren();
+ for(const [index,t] of tags.entries()){
+  const b=make(tray,'button','region-chip',t+' ×');b.type='button';b.disabled=busy;b.setAttribute('aria-label','Remove '+t);
+  b.addEventListener('click',()=>{if(busy)return;tags.splice(index,1);renderTags();updatePreview();});
+ }
+ const suggestions=el('suggested-tags');suggestions.replaceChildren();
+ for(const t of presetRegions){
+  const b=make(suggestions,'button','tag-suggestion',t);b.type='button';b.disabled=busy;
+  const exists=tags.some(x=>x.toLowerCase()===t.toLowerCase());b.setAttribute('aria-pressed',String(exists));
+  b.addEventListener('click',()=>{if(busy)return;if(exists){tags=tags.filter(x=>x.toLowerCase()!==t.toLowerCase());renderTags();updatePreview();}else addTag(t);});
+ }
+}
+function addTag(value){
+ const t=String(value||'').trim().replace(/\s+/g,' ');
+ if(!t)return false;
+ if(t.length>80||tags.length>=10){status('publish-status','Use at most 10 region tags, each up to 80 characters.','error');return false;}
+ if(tags.some(x=>x.toLowerCase()===t.toLowerCase())){el('region-input').value='';status('publish-status','That region is already selected.');return true;}
+ tags.push(t);el('region-input').value='';renderTags();updatePreview();status('publish-status','');return true;
+}
+el('add-tag').addEventListener('click',()=>{if(!busy)addTag(el('region-input').value);});
+el('region-input').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(!busy)addTag(el('region-input').value);}});
+issueSelect.addEventListener('change',()=>{el('post-issue-custom').hidden=issueSelect.value!=='custom';if(issueSelect.value==='custom')el('post-issue-custom').focus();else el('post-issue-custom').value='';updatePreview();});
+function dateChanged(){
+ const start=el('post-start').value,end=el('post-end').value;
+ el('post-end').min=start||'';
+ const text=legacyPeriod?'Previous valid period: '+legacyPeriod+'. Leave both blank to keep it, or choose a new range.':'Choose the first and last calendar dates, inclusive.';
+ el('date-hint').textContent=start&&end&&end<start?'End date must be on or after the start date.':text;
+ updatePreview();
+}
+el('post-start').addEventListener('change',dateChanged);el('post-end').addEventListener('change',dateChanged);
+publishForm.addEventListener('input',updatePreview);
+
+function updateMode(){
+ el('editor-mode').textContent=editingId?(activeDraftId?'Editing published discussion · saved draft':'Editing published discussion'):(activeDraftId?'Saved draft':'New discussion');
+ publishButton.textContent=editingId?'Save published changes':'Publish discussion';
+ saveDraftButton.textContent=activeDraftId?'Update draft':'Save draft';
+ cancelEdit.hidden=!editingId&&!activeDraftId;
+}
+function updateControls(){
+ for(const node of publishForm.querySelectorAll('input, select, textarea, button'))node.disabled=busy;
+ publishButton.disabled=busy||!canPublish||!metadataReady||!draftReady;
+ saveDraftButton.disabled=busy||!canPublish||!draftReady;
+ newButton.disabled=busy;cancelEdit.disabled=busy;
+ const notice=el('schema-notice');
+ notice.hidden=!canPublish||(metadataReady&&draftReady);
+ if(!notice.hidden)status('schema-notice','The updated forecast database is not ready. Run forecast-editor.sql in Supabase, then reload this page. Existing public discussions remain available.','error');
+ renderTags();
+ renderDrafts();
+}
+function setBusy(value){busy=value;updateControls();}
+function applyContent(data){
+ el('post-title').value=String(data.title||'').slice(0,160);
+ setIssue(data.issuance_version);
+ tags=cleanTags(data.region_tags);
+ el('post-start').value=dateValue(data.valid_start);
+ el('post-end').value=dateValue(data.valid_end);
+ legacyPeriod=String(data.legacy_period||'').slice(0,160);
+ el('post-confidence').value=confidenceOptions.includes(data.confidence)?data.confidence:'';
+ el('post-synopsis').value=String(data.synopsis||'').slice(0,600);
+ el('post-body').value=String(data.body||'').slice(0,20000);
+ el('region-input').value='';
+ dateChanged();renderTags();updatePreview();
+ baseline=fingerprint();updateMode();
+}
+function resetEditor(message='',kind=''){
+ editingId=null;activeDraftId=null;activeDraftUpdated=null;legacyPeriod='';tags=[];
+ publishForm.reset();applyContent({});status('publish-status',message,kind);updateControls();
+}
+function clearStaff(message='',kind='',keepLoginOpen=false){
+ activeUser=null;canPublish=false;draftReady=false;drafts=[];draftListVersion++;busy=false;
+ accountBar.hidden=true;editor.hidden=true;toggle.hidden=false;showLogin(keepLoginOpen);
+ el('account-email').textContent='';el('account-role').textContent='Forecast reader';
+ resetEditor();status('account-status','');status('login-status',message,kind);status('draft-status','');
+ if(listLoaded)render();
+}
+function focusEditor(){editor.scrollIntoView({behavior:'smooth',block:'start'});el('post-title').focus({preventScroll:true});}
+function beginEdit(item){
+ if(!activeUser||!canPublish||busy||!confirmReplace())return;
+ editingId=item.id;activeDraftId=null;activeDraftUpdated=null;
+ const heading=postHeading(item);
+ applyContent({title:heading.title,issuance_version:heading.issue,region_tags:postTags(item),valid_start:item.valid_start,valid_end:item.valid_end,legacy_period:!item.valid_start&&!item.valid_end?item.valid_period:'',confidence:item.confidence,synopsis:item.synopsis,body:item.body});
+ status('publish-status','');updateControls();focusEditor();
+}
+function beginDraft(item){
+ if(!activeUser||!canPublish||busy||!confirmReplace())return;
+ editingId=item.discussion_id||null;activeDraftId=item.id;activeDraftUpdated=item.updated_at;applyContent(item.content||{});
+ status('publish-status','Draft restored. Make changes, save again, or publish.','success');updateControls();focusEditor();
+}
+newButton.addEventListener('click',()=>{if(!busy&&confirmReplace()){resetEditor();el('post-title').focus();}});
+cancelEdit.addEventListener('click',()=>{if(!busy&&confirmReplace())resetEditor();});
+window.addEventListener('beforeunload',event=>{if(canPublish&&hasUnsaved()&&!busy){event.preventDefault();event.returnValue='';}});
+
+function renderDrafts(){
+ const container=el('draft-list');container.replaceChildren();el('draft-count').textContent=String(drafts.length);
+ if(!drafts.length){make(container,'p','draft-empty',draftReady?'No saved drafts yet.':'Drafts will appear here when the database is ready.');return;}
+ for(const item of drafts){
+  const row=make(container,'article','draft-row'+(item.id===activeDraftId?' is-active':''));
+  const c=item.content||{};make(row,'h4','',c.title||'Untitled discussion');
+  make(row,'p','',(c.issuance_version?'Issue '+c.issuance_version+' · ':'')+'Saved '+issueDate(item.updated_at));
+  const actions=make(row,'div','draft-buttons');
+  const resume=make(actions,'button','action secondary',item.id===activeDraftId?'Resume':'Open draft');resume.type='button';resume.disabled=busy;resume.addEventListener('click',()=>beginDraft(item));
+  const del=make(actions,'button','action secondary draft-delete','Delete');del.type='button';del.disabled=busy;del.setAttribute('aria-label','Delete draft '+(c.title||'untitled discussion'));del.addEventListener('click',()=>deleteDraft(item));
+ }
+}
+async function loadDrafts(){
+ if(!client||!activeUser||!canPublish)return false;
+ const snapshot=version,request=++draftListVersion;
+ try{
+  const {data,error}=await client.from('metlabs_forecast_drafts').select(draftColumns).order('updated_at',{ascending:false});
+  if(error)throw error;if(snapshot!==version||request!==draftListVersion)return false;
+  drafts=data||[];draftReady=true;status('draft-status','');updateControls();return true;
+ }catch(error){
+  if(snapshot!==version||request!==draftListVersion)return false;
+  draftReady=false;status('draft-status','Could not load drafts. Check the database migration or reload.','error');updateControls();console.warn('Draft load failed:',error.code||error.message);return false;
+ }
+}
+async function saveDraft(){
+ if(!activeUser||!canPublish||busy||!draftReady)return;
+ if(el('region-input').value.trim()&&!addTag(el('region-input').value))return;
+ const content=capture();if(!meaningful(content)){status('publish-status','Start filling out the discussion before saving a draft.','error');return;}
+ const snapshot=version,id=activeDraftId,payload={content,discussion_id:editingId};
+ setBusy(true);status('publish-status','Saving private draft…');
+ try{
+  let result;
+  if(id)result=await client.from('metlabs_forecast_drafts').update(payload).eq('id',id).eq('updated_at',activeDraftUpdated).select(draftColumns).maybeSingle();
+  else result=await client.from('metlabs_forecast_drafts').insert(payload).select(draftColumns).single();
+  if(result.error||!result.data?.id)throw result.error||new Error('Draft changed or unavailable');
+  if(snapshot!==version)return;
+  activeDraftId=result.data.id;activeDraftUpdated=result.data.updated_at;baseline=fingerprint();updateMode();
+  const loaded=await loadDrafts();if(snapshot===version)status('publish-status',loaded?'Draft saved privately. You can resume it later.':'Draft saved. Reload to refresh the draft list.','success');
+ }catch(error){if(snapshot===version){status('publish-status','Draft could not be saved. Your text is still here. If it was changed elsewhere, reload before trying again.','error');console.warn('Draft save failed:',error.code||error.message);}}
+ finally{if(snapshot===version)setBusy(false);}
+}
+saveDraftButton.addEventListener('click',saveDraft);
+async function deleteDraft(item){
+ if(!activeUser||!canPublish||busy||!draftReady||!window.confirm('Delete this private draft?'+(item.id===activeDraftId?' This will also close the current editor.':'')))return;
+ const snapshot=version;setBusy(true);
+ try{
+  const {data,error}=await client.from('metlabs_forecast_drafts').delete().eq('id',item.id).eq('updated_at',item.updated_at).select('id').maybeSingle();
+  if(error||!data?.id)throw error||new Error('Draft changed or unavailable');
+  if(snapshot!==version)return;
+  if(item.id===activeDraftId)resetEditor('Draft deleted.','success');
+  await loadDrafts();
+ }catch(error){if(snapshot===version)status('draft-status','Could not delete the draft. It may have changed on another device. Reload to retry.','error');}
+ finally{if(snapshot===version)setBusy(false);}
+}
+
+function render(){
+ if(!listLoaded)return;
+ const regionMap=new Map();for(const p of posts)for(const t of postTags(p))if(!regionMap.has(t.toLowerCase()))regionMap.set(t.toLowerCase(),t);
+ const regions=[...regionMap.values()].sort((a,b)=>a.localeCompare(b));if(selectedRegion!==null&&!regionMap.has(selectedRegion))selectedRegion=null;
+ filterContainer.replaceChildren(filterContainer.firstElementChild);
+ for(const region of [null,...regions]){
+  const code=region===null?null:region.toLowerCase();const b=make(filterContainer,'button','region-filter',region===null?'All regions':region);b.type='button';b.setAttribute('aria-pressed',String(code===selectedRegion));b.addEventListener('click',()=>{selectedRegion=code;render();});
+ }
+ const visible=selectedRegion===null?posts:posts.filter(p=>postTags(p).some(t=>t.toLowerCase()===selectedRegion));
+ countLabel.textContent=visible.length+(visible.length===1?' discussion':' discussions')+(selectedRegion===null?'':' · '+regionMap.get(selectedRegion));
+ filterContainer.hidden=posts.length===0;discussionList.replaceChildren();discussionList.hidden=visible.length===0;emptyState.hidden=visible.length>0;deskError.hidden=true;
+ for(const item of visible){
+  const article=make(discussionList,'article','discussion');
+  const top=make(article,'div','discussion-top'),heading=make(top,'div');
+  const h=postHeading(item),kicker=make(heading,'div','issue-line');
+  make(kicker,'span','issue-kicker','Weather discussion');if(h.issue)make(kicker,'span','issue-badge','Issue '+h.issue);
+  make(heading,'h3','',h.title);const tagWrap=make(heading,'div','post-tags');for(const t of postTags(item))make(tagWrap,'span','region-chip',t);
+  const conf=make(top,'span','confidence',item.confidence==='Not specified'?'Confidence not specified':item.confidence+' confidence');conf.dataset.level=item.confidence;
+  const meta=make(article,'div','meta');
+  function metaField(label,value){const s=make(meta,'span');make(s,'span','meta-key',label);make(s,'span','',value);}
+  metaField('Issued',issueDate(item.created_at));metaField('Valid period',postPeriod(item));if(item.updated_at)metaField('Updated',issueDate(item.updated_at));
+  const body=make(article,'div','discussion-body');
+  const synopsis=make(body,'p','synopsis');make(synopsis,'strong','','Synopsis: ');synopsis.append(document.createTextNode(item.synopsis||''));
+  make(body,'div','discussion-text',item.body||''); // user content is always rendered as text
+  if(activeUser&&canPublish){const actions=make(article,'div','discussion-actions');const b=make(actions,'button','action secondary','Edit discussion');b.type='button';b.addEventListener('click',()=>beginEdit(item));}
+ }
+}
+function unavailable(message){
+ listLoaded=false;posts=[];discussionList.replaceChildren();discussionList.hidden=true;filterContainer.hidden=true;emptyState.hidden=true;
+ countLabel.textContent='Discussions unavailable';status('desk-status',message,'error');deskError.hidden=false;
+}
+async function loadDiscussions(){
+ if(!client)return false;
+ const request=++listVersion;countLabel.textContent='Loading discussions…';retryButton.disabled=true;deskError.hidden=true;
+ try{
+  let result=await client.from('metlabs_forecast_discussions').select(columns).order('created_at',{ascending:false});
+  const haveMetadata=!result.error;
+  // Keep legacy posts publicly readable even before the new schema is installed.
+  if(result.error)result=await client.from('metlabs_forecast_discussions').select(baseColumns).order('created_at',{ascending:false});
+  if(result.error)throw result.error;if(request!==listVersion)return false;
+  metadataReady=haveMetadata;posts=result.data||[];listLoaded=true;render();updateControls();return true;
+ }catch(error){if(request!==listVersion)return false;metadataReady=false;unavailable('Could not load discussions. Please try again shortly.');updateControls();console.warn('Forecast load failed:',error.code||error.message);return false;}
+ finally{if(request===listVersion)retryButton.disabled=false;}
+}
+async function checkEditor(userId,snapshot){
+ try{
+  const {data,error}=await client.from('metlabs_forecast_editors').select('user_id').eq('user_id',userId).maybeSingle();
+  if(error)throw error;if(snapshot!==version||activeUser?.id!==userId)return;
+  canPublish=Boolean(data);editor.hidden=!canPublish;el('account-role').textContent=canPublish?'Authorized forecast editor':'Forecast reader';updateControls();if(listLoaded)render();
+  if(canPublish)await loadDrafts();
+ }catch(error){if(snapshot!==version||activeUser?.id!==userId)return;status('account-status','Editor permissions could not be checked. Reload to try again.','error');console.warn('Editor permissions failed:',error.code||error.message);}
+}
+async function openSession(session,snapshot){
+ if(!session||snapshot!==version)return;
+ try{
+  const {data,error}=await client.auth.getUser();
+  if(snapshot!==version)return;
+  if(error||!data?.user||data.user.id!==session.user.id||data.user.is_anonymous)throw error||new Error('Invalid session');
+  activeUser=data.user;el('account-email').textContent=activeUser.email||'MetLabs account';
+  showLogin(false);toggle.hidden=true;accountBar.hidden=false;loginForm.reset();loginButton.disabled=false;status('login-status','');
+  await Promise.all([checkEditor(activeUser.id,snapshot),loadDiscussions()]);
+ }catch(_){if(snapshot!==version)return;pendingSessionUser=null;clearStaff('Your session could not be verified. Please sign in again.','error',true);loginButton.disabled=false;loadDiscussions();}
+}
+function configError(message){status('login-status',message,'error');unavailable('The Forecast service is temporarily unavailable.');retryButton.hidden=true;}
+resetEditor();
+const projectUrl=getProjectUrl(),publicKey=getPublicKey();
+if(!window.METLABS_SUPABASE){configError('The site could not load supabase-config.js. Check the deployed file.');return;}
+if(!projectUrl){configError('The Supabase Project URL is missing or invalid.');return;}
+if(!publicKey){configError('The public API key is missing or invalid. Use the project publishable key or legacy anon key.');return;}
+if(!window.supabase?.createClient){configError('The Supabase sign-in library could not load. Reload the page.');return;}
+try{client=window.supabase.createClient(projectUrl,publicKey);}catch(_){configError('Unable to initialize Forecast access.');return;}
+client.auth.onAuthStateChange((event,session)=>{
+ const userId=session?.user?.id||null;
+ if(userId&&(activeUser?.id===userId||pendingSessionUser===userId))return;
+ const snapshot=++version;pendingSessionUser=userId;
+ if(!userId){clearStaff();loginButton.disabled=false;setTimeout(()=>loadDiscussions(),0);return;}
+ clearStaff('Verifying your session…','',true);loginButton.disabled=true;setTimeout(()=>openSession(session,snapshot),0);
+});
+loadDiscussions();
+loginForm.addEventListener('submit',async event=>{
+ event.preventDefault();if(loginButton.disabled)return;loginButton.disabled=true;status('login-status','Signing in…');
+ try{const {error}=await client.auth.signInWithPassword({email:el('login-email').value.trim(),password:el('login-password').value});if(error)throw error;}
+ catch(error){const messages={invalid_credentials:'Unable to sign in. Check your email and password.',email_not_confirmed:'Confirm your email before signing in.',over_request_rate_limit:'Too many attempts. Wait and try again.'};status('login-status',messages[error.code]||'Unable to sign in. Check your credentials and Supabase connection.','error');loginButton.disabled=false;console.warn('Forecast sign-in failed:',error.code||error.message);}
+ finally{el('login-password').value='';}
+});
+signoutButton.addEventListener('click',async()=>{
+ if(busy||!confirmReplace())return;signoutButton.disabled=true;status('account-status','Signing out…');
+ try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;}
+ catch(_){status('account-status','Sign-out failed. Please try again.','error');}finally{signoutButton.disabled=false;}
+});
+retryButton.addEventListener('click',loadDiscussions);
+
+function validatePost(data){
+ if(!data.title)return 'Enter a discussion title.';
+ if(!versionPattern.test(data.issuance_version))return 'Select an issuance version or enter a custom version such as 5.0.';
+ if(!data.region_tags.length)return 'Add at least one region tag.';
+ const both=Boolean(data.valid_start&&data.valid_end);
+ if(!both&&!(editingId&&!data.valid_start&&!data.valid_end&&data.legacy_period))return 'Choose both the start and end date.';
+ if(both&&!formatPeriod(data.valid_start,data.valid_end))return 'The end date must be on or after the start date.';
+ if(!confidenceOptions.includes(data.confidence))return 'Choose forecast confidence.';
+ if(!data.synopsis||!data.body)return 'Complete the synopsis and forecast discussion.';
+ return '';
+}
+publishForm.addEventListener('submit',async event=>{
+ event.preventDefault();if(!activeUser||!canPublish||busy||!metadataReady||!draftReady)return;
+ if(el('region-input').value.trim()&&!addTag(el('region-input').value))return;
+ const data=capture(),errorText=validatePost(data);if(errorText){status('publish-status',errorText,'error');return;}
+ if(!window.confirm(editingId?'Publish these changes to the public discussion?':'Publish this discussion to the public forecast desk?'))return;
+ const snapshot=version,id=editingId;
+ const post={title:data.title,issuance_version:data.issuance_version,region_tags:data.region_tags,valid_start:data.valid_start||null,valid_end:data.valid_end||null,valid_period:formatPeriod(data.valid_start,data.valid_end)||data.legacy_period,confidence:data.confidence,synopsis:data.synopsis,body:data.body};
+ setBusy(true);status('publish-status',id?'Saving published changes…':'Publishing…');
+ try{
+  const {data:published,error}=await client.rpc('metlabs_publish_forecast',{p_post:post,p_discussion_id:id,p_draft_id:activeDraftId,p_draft_updated_at:activeDraftUpdated});
+  if(error||!published)throw error||new Error('Publication did not complete');
+  if(snapshot!==version)return;
+  selectedRegion=null;
+  const [refreshed]=await Promise.all([loadDiscussions(),loadDrafts()]);
+  if(snapshot===version){const result=id?'Discussion updated.':'Discussion published.';resetEditor(refreshed?result:result+' Reload to see it.','success');}
+ }catch(error){if(snapshot===version){status('publish-status','Could not publish. Your text and saved draft remain available. Check the migration, permissions, and connection.','error');console.warn('Forecast publish failed:',error.code||error.message);}}
+ finally{if(snapshot===version)setBusy(false);}
+});
+})();
+
+  </script>
+</body>
+</html>
