@@ -19,9 +19,10 @@
   const retryButton = el('retry-button');
   const config = window.METLABS_SUPABASE || {};
   const fields = {title:'title', region:'region', valid_period:'valid', confidence:'confidence', synopsis:'synopsis', body:'body'};
-  const columns = 'id, title, region, valid_period, confidence, synopsis, body, created_at, updated_at';
+  const columns = 'id, title, region, valid_period, confidence, synopsis, body, created_at, updated_at, author_display_name, author_position, author_specialties';
   let client;
   let activeUser = null;
+  let staffProfile = null;
   let canPublish = false;
   let version = 0;
   let listVersion = 0;
@@ -78,10 +79,12 @@
     cancelEdit.hidden = true;
     cancelEdit.disabled = false;
     status('publish-status', message, kind);
+    showEditorByline();
   }
 
   function clearStaff(message = '', kind = '', keepLoginOpen = false) {
     activeUser = null;
+    staffProfile = null;
     canPublish = false;
     accountBar.hidden = true;
     editor.hidden = true;
@@ -89,6 +92,8 @@
     showLogin(keepLoginOpen);
     el('account-email').textContent = '';
     el('account-role').textContent = 'Forecast reader';
+    el('account-tags').replaceChildren();
+    el('account-tags').hidden = true;
     resetEditor();
     status('account-status', '');
     status('login-status', message, kind);
@@ -110,6 +115,40 @@
     return node;
   }
 
+  // Only public profile fields returned by the database are displayed.
+  function profileFromPost(item) {
+    return {
+      display_name: item.author_display_name,
+      forecast_position: item.author_position,
+      specialties: item.author_specialties
+    };
+  }
+
+  function renderByline(parent, profile, showName = true) {
+    parent.replaceChildren();
+    const name = String(profile?.display_name || '').trim();
+    const position = String(profile?.forecast_position || '').trim();
+    const specialties = Array.isArray(profile?.specialties)
+      ? [...new Set(profile.specialties.filter(v => typeof v === 'string').map(v => v.trim()).filter(Boolean))]
+      : [];
+    if (showName) appendText(parent, 'span', 'byline-name', name || 'MET LABS Forecast Desk');
+    if (position) appendText(parent, 'span', 'forecaster-tag position', position);
+    for (const specialty of specialties) {
+      appendText(parent, 'span', 'forecaster-tag specialty', specialty);
+    }
+    return Boolean(name && position);
+  }
+
+  function showEditorByline(item = null) {
+    el('editor-byline-label').textContent = item ? 'Original forecaster' : 'Publishing as';
+    const complete = renderByline(el('editor-byline'), item ? profileFromPost(item) : staffProfile);
+    el('editor-byline-hint').textContent = item
+      ? 'Editing a discussion does not change its original forecaster attribution.'
+      : complete
+        ? 'Your name, position and specialties will be attached automatically.'
+        : 'No complete forecaster profile is assigned yet. Ask a MetLabs administrator to set your name and position.';
+  }
+
   function hasDraft() {
     return Object.values(fields).some(name => el('post-' + name).value.trim());
   }
@@ -119,6 +158,7 @@
     if (hasDraft() && !window.confirm('Replace the current unsaved draft with this discussion?')) return;
     resetEditor();
     editingId = item.id;
+    showEditorByline(item);
     for (const [column, name] of Object.entries(fields)) {
       el('post-' + name).value = item[column] || '';
     }
@@ -159,6 +199,11 @@
       appendText(heading, 'p', 'region-name', item.region);
       appendText(heading, 'h3', '', item.title);
       appendText(top, 'span', 'confidence', item.confidence === 'Not specified' ? 'Confidence not specified' : item.confidence + ' confidence');
+      const byline = appendText(article, 'div', 'forecaster-byline', '');
+      appendText(byline, 'span', 'byline-label', 'Forecaster:');
+      const author = appendText(byline, 'div', 'forecaster-byline', '');
+      author.style.margin = '0';
+      renderByline(author, profileFromPost(item));
       const meta = appendText(article, 'p', 'meta', '');
       appendText(meta, 'span', '', 'Issued ' + issueDate(item.created_at));
       appendText(meta, 'span', '', 'Valid ' + item.valid_period);
@@ -219,10 +264,16 @@
   async function checkEditor(userId, snapshot) {
     try {
       const {data, error} = await client.from('metlabs_forecast_editors')
-        .select('user_id').eq('user_id', userId).maybeSingle();
+        .select('user_id, display_name, forecast_position, specialties').eq('user_id', userId).maybeSingle();
       if (error) throw error;
       if (snapshot !== version || activeUser?.id !== userId) return;
       canPublish = Boolean(data);
+      staffProfile = data || null;
+      const accountTags = el('account-tags');
+      renderByline(accountTags, staffProfile, false);
+      accountTags.hidden = !canPublish || !accountTags.children.length;
+      if (canPublish && staffProfile.display_name) el('account-email').textContent = staffProfile.display_name;
+      showEditorByline();
       editor.hidden = !canPublish;
       el('account-role').textContent = canPublish ? 'Authorized forecast editor' : 'Forecast reader';
       if (listLoaded) render();
