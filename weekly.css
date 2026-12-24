@@ -1,0 +1,37 @@
+.wk{min-width:0;color:#e4f1ff;font-size:14px}
+.wk .ops-card{grid-template-columns:minmax(0,1fr)}
+.wk-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wk-flex h2{margin-right:auto}
+.wk button,.wk input,.wk textarea,.wk select{background:#102d49;color:#def0ff;border:1px solid #345773;border-radius:7px;padding:9px 12px;font:inherit;min-width:0}
+.wk button{cursor:pointer;font-weight:600}
+.wk button:hover,.wk button:focus-visible{background:#20476c;border-color:#5cc2ff}
+.wk button.primary{background:#63ccff;color:#05213b}
+.wk input[type=number]{width:110px}
+.wk-note:not(:empty){margin-bottom:10px;color:#63e4cb}
+.wk .bad,.wk-note.bad{color:#ff9e94}
+.wk-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wk-stats>div{background:#102e4a;border-radius:9px;padding:14px;color:#b7cee3;font-size:13px}
+.wk-stats strong{display:block;font-size:clamp(18px,2vw,28px);color:white;margin-top:6px;overflow-wrap:anywhere}
+.wk-stats .over,.wk-stats .over strong{background:#492532;color:#ffb09f}
+.wk progress{width:100%;height:8px;accent-color:#3fe1b2}
+.wk-scroll{overflow:auto;border-radius:9px;border:1px solid #28455e}
+.wk table{width:100%;min-width:878px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px;text-align:center;color:#bcd3e7}
+.wk td,.wk th{padding:5px;border:solid #25435d;border-width:0 1px 1px 0;overflow-wrap:anywhere}
+.wk th,.wk tfoot td{padding:13px 6px;background:#102b44}
+.wk th:first-child{position:sticky;left:0;z-index:1;width:125px;text-align:left;padding-left:12px;color:white}
+.wk small{display:block;color:#7fe4ce;margin-top:5px;font-size:12px}
+.wk tbody td{vertical-align:top;height:105px}
+.wk .today{background:#123652;color:#78d6ff}
+.wk td.target{background:#19576a;outline:2px solid #5ce2cc;outline-offset:-2px}
+.wk button.wk-shift{display:grid;width:100%;gap:5px;background:#143e60;border:0;border-left:3px solid #58c7ff;padding:8px 5px;text-align:left;margin-bottom:4px;font-size:12px;overflow-wrap:anywhere}
+.wk .wk-shift[draggable=true]{cursor:grab}
+.wk button.wk-shift:hover{background:#1f5277}
+.wk-shift span{color:#bbd6ec;font-weight:400}
+.wk button.wk-add{background:transparent;border:1px dashed #32516a;color:#8bb4d6;width:100%;padding:4px}
+.wk button.wk-add:hover{background:#173b59}
+.wk-sub{color:#acc5db;font-size:13px;line-height:1.5}
+.wk-modal{padding:0;border:none;border-radius:14px;background:#0b2038;color:white;width:min(94vw,450px);max-height:92dvh;overflow:auto;margin:auto}
+.wk-modal::backdrop{background:#020e1dcc}
+.wk-modal label{display:grid;gap:4px;color:#c6dbef;font-size:13px}
+.wk-modal :disabled{opacity:1}
+@media(max-width:650px){.wk .ops-card{padding:9px}.wk-stats>div{padding:8px;font-size:11px}.wk th:first-child{width:100px}.wk-flex h2{width:100%}}

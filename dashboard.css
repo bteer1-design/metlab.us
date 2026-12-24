@@ -1,0 +1,59 @@
+#desk{display:grid;gap:14px;min-width:0;margin-top:18px;color:#e6f2ff;font-size:14px;line-height:1.45}
+#desk *{box-sizing:border-box}
+#desk [hidden],#desk .db-notice:empty{display:none}
+#desk h2,#desk p{margin:0}
+#desk h2{display:flex;gap:9px;align-items:center;font-size:16px;margin-right:auto;letter-spacing:-.2px}
+#desk h2 svg{color:#6ac7ff}
+#desk p,#desk small,#desk .db-row>span{font-size:13px;color:#afc6df;overflow-wrap:anywhere;white-space:pre-line}
+#desk a{color:#86d6ff}
+#desk .leaflet-control a{color:#15304b}
+#desk .db-notice{color:#ffb29b}
+.db-clock{font:600 15px ui-monospace,monospace;color:#81dfde;margin-right:auto}
+.db-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.db-widget,.db-modal{border:1px solid #24435d;border-radius:14px;background:#0b2037;min-width:0;overflow-wrap:anywhere}
+.db-level,.db-summary,.db-quick,.db-weather{grid-column:1/-1}
+.db-head{padding:12px 16px;border-bottom:1px solid #203d56}
+.db-head h2{cursor:grab}
+.db-row,.db-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.db-body{padding:16px;display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
+.db-body.db-actions{display:flex;gap:8px}
+#desk .db-btn,#desk select,#desk input,#desk textarea{background:#12314e;color:#e3f2ff;border:1px solid #315270;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 11px;font-weight:600;line-height:1.35;font-family:inherit;font-size:13px;min-width:0;max-width:100%}
+#desk .db-btn,#desk select{cursor:pointer}
+#desk .db-btn:hover,#desk button[aria-pressed=true]{border-color:#62bdf8;background:#16446b}
+#desk .db-head button{padding:4px;color:#96bbdc;font-size:12px;background:none;border-color:transparent}
+.db-arrow svg{transform:rotate(90deg)}
+.db-lvl{padding:8px 14px;border-radius:6px;background:#14334b;border-left:4px solid currentColor;margin-right:auto}
+.db-l1{color:#ff8b8b}.db-l2{color:#ffb064}.db-l3{color:#f7d561}.db-l4{color:#6ac7ff}.db-l5{color:#59deb7}
+#desk .db-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#desk .db-tiles button{display:grid;grid-template-columns:auto 1fr;justify-items:start;text-align:left;gap:4px 12px;padding:14px;background:#102b45}
+.db-tiles strong{font-size:26px;font-variant-numeric:tabular-nums}
+#desk .db-tiles svg{color:#ffb77e;width:25px;height:25px}
+#desk .db-tiles button:nth-child(2) svg{color:#65e2bc}
+#desk .db-tiles button:nth-child(3) svg{color:#7ecbff}
+#desk .db-tiles button:nth-child(4) svg{color:#ff9494}
+.db-tiles span{grid-column:1/-1;color:#c9dcef}
+.db-weather-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px}
+.db-weather-grid>div{min-width:0;display:grid;align-content:start;gap:9px}
+.db-map{height:310px;border-radius:10px;background:#112b42;overflow:hidden;isolation:isolate}
+.db-map>div,.db-map>img{height:100%;width:100%;object-fit:contain}
+.db-list{max-height:350px;overflow:auto;scrollbar-width:thin}
+.db-list article,.db-list details{border-top:1px solid #24435d;padding:12px 0;display:grid;gap:7px}
+.db-list summary{cursor:pointer}
+#desk .db-list small{display:block;color:#ffc687}
+.db-modal{color:#f4faff;padding:20px;width:min(450px,94vw);margin:auto}
+.db-modal::backdrop{background:#031321c9}
+.db-modal form,.db-modal label{display:grid;gap:10px;margin-top:12px}
+.db-modal textarea{min-height:100px}
+.db-modal>*+*{margin-top:12px!important}
+#desk progress{width:100%;accent-color:#59dab1}
+@media(max-width:1100px){.db-weather-grid,.db-grid{grid-template-columns:minmax(0,1fr)}#desk .db-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){#desk h2{font-size:14px}.db-head{gap:2px;padding:10px}.db-body{padding:10px;gap:8px}.db-map{height:260px}#desk .db-tiles button{padding:10px}.db-clock{width:100%}}
+
+#desk .db-weather-grid details{display:block}
+#desk .db-weather-grid details[open]>p{margin:10px 0}
+#desk .db-weather-grid .leaflet-popup-content{color:#17283b}
+#desk .db-weather-grid .leaflet-container{background:#16344d}
+#desk .db-grid{grid-auto-flow:row}
+#desk .db-grid .db-widget{scroll-margin-top:12px}
+#desk .db-widget:has(>.db-body[hidden]) .db-head{border:0}
+#desk .db-widget .db-head .db-btn:focus-visible{outline:2px solid #62bdf8}

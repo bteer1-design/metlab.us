@@ -36,3 +36,12 @@
 .noscript{padding:20px;color:#ffc8c8}
 @media(max-width:900px){.employee-dashboard{grid-template-columns:1fr}.employee-sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);padding:15px;gap:12px}.portal-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.employee-sidebar .back-public{margin:0;padding:4px 7px}.employee-main{padding:18px 16px 32px}.employee-page .account-bar{margin-bottom:24px}.portal-card{min-height:185px}}
 @media(max-width:420px){.portal-nav button{font-size:12px;padding:10px 7px;gap:5px}.portal-nav button span{font-size:16px;width:18px}.employee-login .access-card{padding:22px}}
+
+/* Embedded radar stays inside the employee navigation shell. */
+.radar-portal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}
+.radar-portal-head .portal-heading{flex:1;min-width:min(250px,100%)}
+#radar-reload{margin-top:17px;white-space:nowrap}
+#radar-status:empty{display:none}
+#radar-status:not(:empty){margin:0 0 10px}
+#radar-host iframe{display:block;width:100%;height:clamp(720px,84vh,1000px);border:1px solid #29455c;border-radius:12px;background:#041322}
+@media(max-width:650px){#radar-host iframe{height:clamp(780px,95vh,1050px)}#radar-reload{margin:0 0 12px}.radar-portal-head{gap:0}}

@@ -242,9 +242,55 @@
   </style>
   <link rel="stylesheet" href="metlabs-header.css?v=20261220">
   <script src="metlabs-header.js?v=20261220" defer></script>
-  <link rel="stylesheet" href="employee-portal.css">
-</head>
+  <link rel="stylesheet" href="employee-portal.css?v=ops-1">
+  <link rel="stylesheet" href="weekly.css?v=1">
+  <link rel="stylesheet" href="employee-ops.css?v=ops-1">
+<style>
+.employee-page svg.bx{display:inline-block;width:1.25em;height:1.25em;flex:none;vertical-align:-.23em;fill:currentColor;pointer-events:none}
+.employee-page .portal-nav button span{display:grid;place-items:center;flex:none}
+.employee-page .portal-nav svg.bx{width:21px;height:21px}
+.employee-page .portal-icon svg.bx{width:26px;height:26px}
+.employee-page .ops-dashboard-links button{display:flex;align-items:center;gap:9px}
+.employee-page .ops-dashboard-links svg.bx{color:#6cc4ff;width:20px;height:20px}
+.employee-page .ops-dashboard-links svg.bx-right-arrow-alt{margin-left:auto;width:17px}
+.employee-page .wk-add svg.bx{vertical-align:middle}
+</style>
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="dashboard.css?v=1"></head>
 <body class="employee-page">
+<!-- Boxicons 2.1.4 by Aniket Suvarna, https://boxicons.com/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · SVGs combined into a sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="bx-grid-alt" viewBox="0 0 24 24"><path d="M10 3H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1zM9 9H5V5h4v4zm5 2h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1zm1-6h4v4h-4V5zM3 20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v6zm2-5h4v4H5v-4zm8 5a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6zm2-5h4v4h-4v-4z"/></symbol>
+<symbol id="bx-radar" viewBox="0 0 24 24"><path d="M12 2C6.579 2 2 6.58 2 12s4.579 10 10 10 10-4.58 10-10S17.421 2 12 2zm0 18c-4.337 0-8-3.664-8-8 0-3.998 3.115-7.417 7-7.927V6.09C8.167 6.569 6 9.033 6 12c0 3.309 2.691 6 6 6 1.595 0 3.1-.626 4.237-1.763l-1.414-1.415A3.97 3.97 0 0 1 12 16c-2.206 0-4-1.794-4-4 0-1.858 1.279-3.411 3-3.858v2.146c-.59.353-1 .993-1 1.712 0 1.081.919 2 2 2s2-.919 2-2c0-.719-.41-1.359-1-1.712V4.073c3.885.51 7 3.929 7 7.927 0 4.336-3.663 8-8 8z"/></symbol>
+<symbol id="bx-bolt-circle" viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z"/><path d="m13 6-6 7h4v5l6-7h-4z"/></symbol>
+<symbol id="bx-edit-alt" viewBox="0 0 24 24"><path d="M19.045 7.401c.378-.378.586-.88.586-1.414s-.208-1.036-.586-1.414l-1.586-1.586c-.378-.378-.88-.586-1.414-.586s-1.036.208-1.413.585L4 13.585V18h4.413L19.045 7.401zm-3-3 1.587 1.585-1.59 1.584-1.586-1.585 1.589-1.584zM6 16v-1.585l7.04-7.018 1.586 1.586L7.587 16H6zm-2 4h16v2H4z"/></symbol>
+<symbol id="bx-news" viewBox="0 0 24 24"><path d="M19.875 3H4.125C2.953 3 2 3.897 2 5v14c0 1.103.953 2 2.125 2h15.75C21.047 21 22 20.103 22 19V5c0-1.103-.953-2-2.125-2zm0 16H4.125c-.057 0-.096-.016-.113-.016-.007 0-.011.002-.012.008L3.988 5.046c.007-.01.052-.046.137-.046h15.75c.079.001.122.028.125.008l.012 13.946c-.007.01-.052.046-.137.046z"/><path d="M6 7h6v6H6zm7 8H6v2h12v-2h-4zm1-4h4v2h-4zm0-4h4v2h-4z"/></symbol>
+<symbol id="bx-error" viewBox="0 0 24 24"><path d="M11.001 10h2v5h-2zM11 16h2v2h-2z"/><path d="M13.768 4.2C13.42 3.545 12.742 3.138 12 3.138s-1.42.407-1.768 1.063L2.894 18.064a1.986 1.986 0 0 0 .054 1.968A1.984 1.984 0 0 0 4.661 21h14.678c.708 0 1.349-.362 1.714-.968a1.989 1.989 0 0 0 .054-1.968L13.768 4.2zM4.661 19 12 5.137 19.344 19H4.661z"/></symbol>
+<symbol id="bx-shield-alt-2" viewBox="0 0 24 24"><path d="M21.438 5.089a1.002 1.002 0 0 0-.959.015c-.684.389-1.355.577-2.053.577-2.035 0-3.952-1.629-5.722-3.39-.375-.373-1.063-.373-1.438 0C9.592 3.959 7.598 5.663 5.51 5.663c-.69 0-1.351-.184-2.018-.561-.298-.166-.658-.171-.96-.012s-.501.461-.528.801c-.011.129-.944 12.872 9.683 16.041a.99.99 0 0 0 .286.042H12c.097 0 .192-.014.285-.041 10.657-3.17 9.695-15.916 9.684-16.044a1 1 0 0 0-.531-.8zm-9.452 14.842c-6.979-2.255-7.934-9.412-8.014-12.477.505.14 1.019.209 1.537.209 2.492 0 4.65-1.567 6.476-3.283 1.893 1.788 3.983 3.301 6.442 3.301.53 0 1.057-.074 1.575-.22-.074 3.065-1.021 10.217-8.016 12.47z"/></symbol>
+<symbol id="bx-clipboard" viewBox="0 0 24 24"><path d="M19 3h-2.25a1 1 0 0 0-1-1h-7.5a1 1 0 0 0-1 1H5c-1.103 0-2 .897-2 2v15c0 1.103.897 2 2 2h14c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2zm0 17H5V5h2v2h10V5h2v15z"/></symbol>
+<symbol id="bx-line-chart" viewBox="0 0 24 24"><path d="M3 3v17a1 1 0 0 0 1 1h17v-2H5V3H3z"/><path d="M15.293 14.707a.999.999 0 0 0 1.414 0l5-5-1.414-1.414L16 12.586l-2.293-2.293a.999.999 0 0 0-1.414 0l-5 5 1.414 1.414L13 12.414l2.293 2.293z"/></symbol>
+<symbol id="bx-palette" viewBox="0 0 24 24"><path d="M13.4 2.096a10.08 10.08 0 0 0-8.937 3.331A10.054 10.054 0 0 0 2.096 13.4c.53 3.894 3.458 7.207 7.285 8.246a9.982 9.982 0 0 0 2.618.354l.142-.001a3.001 3.001 0 0 0 2.516-1.426 2.989 2.989 0 0 0 .153-2.879l-.199-.416a1.919 1.919 0 0 1 .094-1.912 2.004 2.004 0 0 1 2.576-.755l.412.197c.412.198.85.299 1.301.299A3.022 3.022 0 0 0 22 12.14a9.935 9.935 0 0 0-.353-2.76c-1.04-3.826-4.353-6.754-8.247-7.284zm5.158 10.909-.412-.197c-1.828-.878-4.07-.198-5.135 1.494-.738 1.176-.813 2.576-.204 3.842l.199.416a.983.983 0 0 1-.051.961.992.992 0 0 1-.844.479h-.112a8.061 8.061 0 0 1-2.095-.283c-3.063-.831-5.403-3.479-5.826-6.586-.321-2.355.352-4.623 1.893-6.389a8.002 8.002 0 0 1 7.16-2.664c3.107.423 5.755 2.764 6.586 5.826.198.73.293 1.474.282 2.207-.012.807-.845 1.183-1.441.894z"/><circle cx="7.5" cy="14.5" r="1.5"/><circle cx="7.5" cy="10.5" r="1.5"/><circle cx="10.5" cy="7.5" r="1.5"/><circle cx="14.5" cy="7.5" r="1.5"/></symbol>
+<symbol id="bx-check-double" viewBox="0 0 24 24"><path d="m2.394 13.742 4.743 3.62 7.616-8.704-1.506-1.316-6.384 7.296-3.257-2.486zm19.359-5.084-1.506-1.316-6.369 7.279-.753-.602-1.25 1.562 2.247 1.798z"/></symbol>
+<symbol id="bx-task" viewBox="0 0 24 24"><path d="M5 22h14c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2h-2a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1H5c-1.103 0-2 .897-2 2v15c0 1.103.897 2 2 2zM5 5h2v2h10V5h2v15H5V5z"/><path d="m11 13.586-1.793-1.793-1.414 1.414L11 16.414l5.207-5.207-1.414-1.414z"/></symbol>
+<symbol id="bx-chat" viewBox="0 0 24 24"><path d="M5 18v3.766l1.515-.909L11.277 18H16c1.103 0 2-.897 2-2V8c0-1.103-.897-2-2-2H4c-1.103 0-2 .897-2 2v8c0 1.103.897 2 2 2h1zM4 8h12v8h-5.277L7 18.234V16H4V8z"/><path d="M20 2H8c-1.103 0-2 .897-2 2h12c1.103 0 2 .897 2 2v8c1.103 0 2-.897 2-2V4c0-1.103-.897-2-2-2z"/></symbol>
+<symbol id="bx-calendar-week" viewBox="0 0 24 24"><path d="M19 4h-3V2h-2v2h-4V2H8v2H5c-1.103 0-2 .897-2 2v14c0 1.103.897 2 2 2h14c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2zM5 20V7h14V6l.002 14H5z"/><path d="M7 10v2h10V9H7z"/></symbol>
+<symbol id="bx-group" viewBox="0 0 24 24"><path d="M16.604 11.048a5.67 5.67 0 0 0 .751-3.44c-.179-1.784-1.175-3.361-2.803-4.44l-1.105 1.666c1.119.742 1.8 1.799 1.918 2.974a3.693 3.693 0 0 1-1.072 2.986l-1.192 1.192 1.618.475C18.951 13.701 19 17.957 19 18h2c0-1.789-.956-5.285-4.396-6.952z"/><path d="M9.5 12c2.206 0 4-1.794 4-4s-1.794-4-4-4-4 1.794-4 4 1.794 4 4 4zm0-6c1.103 0 2 .897 2 2s-.897 2-2 2-2-.897-2-2 .897-2 2-2zm1.5 7H8c-3.309 0-6 2.691-6 6v1h2v-1c0-2.206 1.794-4 4-4h3c2.206 0 4 1.794 4 4v1h2v-1c0-3.309-2.691-6-6-6z"/></symbol>
+<symbol id="bx-right-arrow-alt" viewBox="0 0 24 24"><path d="m11.293 17.293 1.414 1.414L19.414 12l-6.707-6.707-1.414 1.414L15.586 11H6v2h9.586z"/></symbol>
+<symbol id="bx-link-external" viewBox="0 0 24 24"><path d="m13 3 3.293 3.293-7 7 1.414 1.414 7-7L21 11V3z"/><path d="M19 19H5V5h7l-2-2H5c-1.103 0-2 .897-2 2v14c0 1.103.897 2 2 2h14c1.103 0 2-.897 2-2v-5l-2-2v7z"/></symbol>
+<symbol id="bx-log-out" viewBox="0 0 24 24"><path d="M16 13v-2H7V8l-5 4 5 4v-3z"/><path d="M20 3h-9c-1.103 0-2 .897-2 2v4h2V5h9v14h-9v-4H9v4c0 1.103.897 2 2 2h9c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2z"/></symbol>
+<symbol id="bx-refresh" viewBox="0 0 24 24"><path d="M10 11H7.101l.001-.009a4.956 4.956 0 0 1 .752-1.787 5.054 5.054 0 0 1 2.2-1.811c.302-.128.617-.226.938-.291a5.078 5.078 0 0 1 2.018 0 4.978 4.978 0 0 1 2.525 1.361l1.416-1.412a7.036 7.036 0 0 0-2.224-1.501 6.921 6.921 0 0 0-1.315-.408 7.079 7.079 0 0 0-2.819 0 6.94 6.94 0 0 0-1.316.409 7.04 7.04 0 0 0-3.08 2.534 6.978 6.978 0 0 0-1.054 2.505c-.028.135-.043.273-.063.41H2l4 4 4-4zm4 2h2.899l-.001.008a4.976 4.976 0 0 1-2.103 3.138 4.943 4.943 0 0 1-1.787.752 5.073 5.073 0 0 1-2.017 0 4.956 4.956 0 0 1-1.787-.752 5.072 5.072 0 0 1-.74-.61L7.05 16.95a7.032 7.032 0 0 0 2.225 1.5c.424.18.867.317 1.315.408a7.07 7.07 0 0 0 2.818 0 7.031 7.031 0 0 0 4.395-2.945 6.974 6.974 0 0 0 1.053-2.503c.027-.135.043-.273.063-.41H22l-4-4-4 4z"/></symbol>
+<symbol id="bx-chevron-left" viewBox="0 0 24 24"><path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"/></symbol>
+<symbol id="bx-chevron-right" viewBox="0 0 24 24"><path d="M10.707 17.707 16.414 12l-5.707-5.707-1.414 1.414L13.586 12l-4.293 4.293z"/></symbol>
+<symbol id="bx-plus" viewBox="0 0 24 24"><path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6z"/></symbol>
+<symbol id="bx-x" viewBox="0 0 24 24"><path d="m16.192 6.344-4.243 4.242-4.242-4.242-1.414 1.414L10.535 12l-4.242 4.242 1.414 1.414 4.242-4.242 4.243 4.242 1.414-1.414L13.364 12l4.242-4.242z"/></symbol>
+<symbol id="bx-subdirectory-right" viewBox="0 0 24 24"><path d="M14 13H8V5H6v9a1 1 0 0 0 1 1h7v3l5-4-5-4v3z"/></symbol>
+</defs></svg>
+<script>
+window.metlabsIcon=function(name){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
+ svg.setAttribute('class','bx bx-'+name);svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+ use.setAttribute('href','#bx-'+name);svg.append(use);return svg;
+};
+</script>
   <noscript><p class="noscript">JavaScript is required to verify employee access.</p></noscript>
   <section id="employee-login" class="employee-login">
     <div class="login-brand"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt="" width="64" height="64"><div><strong>METLABS</strong><span>Employee portal</span></div></div>
@@ -267,27 +313,42 @@
     <aside class="employee-sidebar">
       <a class="portal-brand" href="index.html"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt=""><div><strong>METLABS</strong><span>Employee portal</span></div></a>
       <nav aria-label="Employee navigation" class="portal-nav">
-        <button type="button" data-tab="overview" aria-current="page"><span aria-hidden="true">▦</span>Dashboard</button>
-        <button type="button" data-tab="alert"><span aria-hidden="true">⚡</span>Met Labs Alert</button>
-        <button type="button" data-tab="create"><span aria-hidden="true">＋</span>Create forecasts</button>
-        <button type="button" data-tab="published"><span aria-hidden="true">▤</span>Published forecasts</button>
+        <span class="nav-group">Forecasting</span>
+        <button type="button" data-tab="overview" aria-current="page"><span aria-hidden="true"><svg class="bx bx-grid-alt" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-grid-alt"/></svg></span>Dashboard</button>
+        <button type="button" data-tab="radar"><span aria-hidden="true"><svg class="bx bx-radar" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-radar"/></svg></span>Radar</button>
+        <button type="button" data-tab="alert"><span aria-hidden="true"><svg class="bx bx-bolt-circle" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-bolt-circle"/></svg></span>Met Labs Alert</button>
+        <button type="button" data-tab="create"><span aria-hidden="true"><svg class="bx bx-edit-alt" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-edit-alt"/></svg></span>Create forecasts</button>
+        <button type="button" data-tab="published"><span aria-hidden="true"><svg class="bx bx-news" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-news"/></svg></span>Published forecasts</button>
+        <span class="nav-group">Weather operations</span>
+        <button type="button" data-tab="severe"><span aria-hidden="true"><svg class="bx bx-error" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-error"/></svg></span>Severe weather</button>
+        <button type="button" data-tab="ema"><span aria-hidden="true"><svg class="bx bx-shield-alt-2" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-shield-alt-2"/></svg></span>Emergency management</button>
+        <button type="button" data-tab="incidents"><span aria-hidden="true"><svg class="bx bx-clipboard" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-clipboard"/></svg></span>Incident operations</button>
+        <button type="button" data-tab="models"><span aria-hidden="true"><svg class="bx bx-line-chart" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-line-chart"/></svg></span>Model guidance</button>
+        <button type="button" data-tab="graphics"><span aria-hidden="true"><svg class="bx bx-palette" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-palette"/></svg></span>Graphics studio</button>
+        <button type="button" data-tab="verify"><span aria-hidden="true"><svg class="bx bx-check-double" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-check-double"/></svg></span>Forecast verification</button>
+        <span class="nav-group">Team &amp; administration</span>
+        <button type="button" data-tab="reviews"><span aria-hidden="true"><svg class="bx bx-task" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-task"/></svg></span>Forecast approval</button>
+        <button type="button" data-tab="comms"><span aria-hidden="true"><svg class="bx bx-chat" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-chat"/></svg></span>Communications</button>
+        <button type="button" data-tab="shifts"><span aria-hidden="true"><svg class="bx bx-calendar-week" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-calendar-week"/></svg></span>Shift scheduling</button>
+        <button type="button" data-tab="staff"><span aria-hidden="true"><svg class="bx bx-group" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-group"/></svg></span>Staff administration</button>
       </nav>
-      <a class="back-public" href="forecast.html">↗ View public forecast desk</a>
+      <a class="back-public" href="forecast.html"><svg class="bx bx-link-external" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-link-external"/></svg> View public forecast desk</a>
     </aside>
     <main class="employee-main" id="forecast-content">
         <div class="account-bar" id="account-bar" hidden>
           <div class="account-info"><strong id="account-email"></strong><span id="account-role">Forecast reader</span><div class="forecaster-byline" id="account-tags" hidden></div></div>
-          <button class="action secondary" id="signout-button" type="button">Sign out</button>
+          <button class="action secondary" id="signout-button" type="button"><svg class="bx bx-log-out" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-log-out"/></svg> Sign out</button>
           <p class="status" id="account-status" role="status" aria-live="polite"></p>
         </div>
 
       <section id="panel-overview" class="portal-panel">
-        <div class="portal-heading"><p class="eyebrow">Employee workspace</p><h1 id="welcome-title">Welcome to MetLabs.</h1><p>Access your forecasting and alert production tools.</p></div>
-        <div class="portal-grid">
-          <button type="button" class="portal-card" data-tab="alert"><span class="portal-icon" aria-hidden="true">⚡</span><strong>Met Labs Alert</strong><span>Create weather alert maps and graphics using Alert Studio.</span><span class="portal-link">Open Alert Studio →</span></button>
-          <button type="button" class="portal-card" data-tab="create"><span class="portal-icon" aria-hidden="true">＋</span><strong>Create forecasts</strong><span>Write discussions, assign region tags and save private drafts.</span><span class="portal-link">Open forecast editor →</span></button>
-          <button type="button" class="portal-card" data-tab="published"><span class="portal-icon" aria-hidden="true">▤</span><strong>Published forecasts</strong><span>Review and edit previously issued discussions.</span><span class="portal-link">Manage forecasts →</span></button>
-        </div>
+        <div class="portal-heading"><p class="eyebrow">Employee workspace</p><h1 id="welcome-title">Welcome to MetLabs.</h1><p>Manage forecasting, decision support and team operations.</p></div>
+        <div id="desk"></div>
+      </section>
+      <section id="panel-radar" class="portal-panel" hidden>
+        <div class="radar-portal-head"><div class="portal-heading"><p class="eyebrow">Weather monitoring</p><h1>Radar workspace</h1><p>Monitor your existing MetLabs radar without leaving the employee desk.</p></div><button type="button" id="radar-reload" class="action secondary"><svg class="bx bx-refresh" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-refresh"/></svg> Reload radar</button></div>
+        <p class="status" id="radar-status" role="status" aria-live="polite"></p>
+        <div id="radar-host"></div>
       </section>
       <section id="panel-alert" class="portal-panel" hidden>
         <div class="portal-heading"><p class="eyebrow">Alert production</p><h1>Met Labs Alert</h1><p>Create and export alert graphics using the existing Met Labs Alert Studio.</p></div>
@@ -298,7 +359,7 @@
         <div class="portal-heading"><p class="eyebrow">Forecast operations</p><h1>Create forecasts</h1><p>Compose a new forecast or resume a saved draft.</p></div>
         <section class="editor" id="editor" hidden aria-labelledby="editor-title">
           <div class="editor-head">
-            <div><div class="editor-mode" id="editor-mode">New discussion</div><h2 id="editor-title">Forecast editor</h2><p>Write a discussion, save it privately, or publish it to the public desk.</p></div>
+            <div><div class="editor-mode" id="editor-mode">New discussion</div><h2 id="editor-title">Forecast editor</h2><p>Write a discussion, save it privately, then submit it for lead-forecaster approval.</p></div>
             <button class="action secondary" id="new-discussion" type="button">New discussion</button>
           </div>
           <p class="status" id="schema-notice" role="status" hidden></p>
@@ -333,7 +394,7 @@
                 <div class="field"><label for="post-synopsis">Synopsis</label><textarea id="post-synopsis" maxlength="600" placeholder="Briefly summarize the main forecast takeaway."></textarea></div>
                 <div class="field"><label for="post-body">Forecast discussion</label><textarea id="post-body" maxlength="20000" placeholder="Write the full discussion, including timing, impacts, and uncertainty."></textarea></div>
               </section>
-              <div class="form-actions"><button class="action" id="publish-button" type="submit">Publish discussion</button><button class="action secondary" id="save-draft" type="button">Save draft</button><button class="action secondary" id="cancel-edit" type="button" hidden>Close editor</button><p id="publish-status" class="status" role="status" aria-live="polite"></p></div>
+              <div class="form-actions"><button class="action" id="publish-button" type="submit">Submit for review</button><button class="action secondary" id="save-draft" type="button">Save draft</button><button class="action secondary" id="cancel-edit" type="button" hidden>Close editor</button><p id="publish-status" class="status" role="status" aria-live="polite"></p></div>
             </form>
             <aside class="editor-sidebar" aria-labelledby="drafts-title">
               <div class="draft-heading"><h3 id="drafts-title">My drafts</h3><span class="draft-count" id="draft-count">0</span><button class="action secondary" type="button" id="refresh-drafts">Refresh</button></div>
@@ -346,7 +407,7 @@
 
       </section>
       <section id="panel-published" class="portal-panel" hidden>
-        <div class="portal-heading"><p class="eyebrow">Forecast operations</p><h1>Published forecasts</h1><p>Review existing discussions and select a forecast to edit.</p></div>
+        <div class="portal-heading"><p class="eyebrow">Forecast operations</p><h1>Published forecasts</h1><p>Review published discussions and submit revisions for approval.</p></div>
       <section class="desk" aria-labelledby="desk-title">
         <div class="desk-head">
           <h2 id="desk-title">Latest regional discussions</h2>
@@ -358,18 +419,27 @@
         <div class="discussion-list" id="discussion-list" hidden aria-live="polite"></div>
         <div class="desk-error" id="desk-error" hidden><p class="status" id="desk-status" role="status" aria-live="polite"></p><button class="action secondary" id="retry-button" type="button">Reload discussions</button></div>
         <div class="empty" id="empty-state" hidden>
-          <div class="empty-mark" aria-hidden="true">↗</div>
+          <div class="empty-mark" aria-hidden="true"><svg class="bx bx-link-external" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-link-external"/></svg></div>
           <h3 id="empty-title">No discussions posted yet</h3>
-          <p id="empty-copy">New regional outlooks will appear here once an editor publishes them.</p>
+          <p id="empty-copy">New regional outlooks will appear here once a lead forecaster approves them.</p>
         </div>
         <div class="desk-note">MetLabs forecast discussions are editorial outlooks, not official National Weather Service products or warnings. Always follow official alerts and local emergency guidance.</div>
       </section>
 
       </section>
+      <section id="panel-operations" class="portal-panel" hidden aria-label="Operations workspace">
+        <p id="ops-status" class="status" role="status" aria-live="polite" hidden></p>
+        <div id="ops-content"></div>
+      </section>
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=public-20261218"></script>
-  <script src="employee-portal.js"></script>
+  <script src="weekly.js?v=desk-1"></script>
+  <script src="employee-ops.js?v=desk-1"></script>
+  <script src="leaflet.min.js"></script>
+  <script src="desk-weather.js?v=1"></script>
+  <script src="dashboard.js?v=1"></script>
+  <script src="employee-portal.js?v=desk-1"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ const confidenceOptions=['Low','Moderate','High','Mixed','Not specified'];
 const versionPattern=/^\d{1,4}\.\d{1,4}$/;
 const issueOptions=Array.from({length:40},(_,i)=>(1+Math.floor(i/10))+'.'+(i%10));
 let client,activeUser=null,canPublish=false,version=0,listVersion=0,draftListVersion=0,posts=[],drafts=[],listLoaded=false,metadataReady=false,draftReady=false,selectedRegion=null,pendingSessionUser=null;
-let editingId=null,activeDraftId=null,activeDraftUpdated=null,legacyPeriod='',tags=[],baseline='',busy=false;
+let editingId=null,editingBaseUpdated=null,activeDraftId=null,activeDraftUpdated=null,legacyPeriod='',tags=[],baseline='',busy=false;
 let staffProfile=null,profileSchemaReady=false,editingProfile=null;
 function profileFromPost(post){return post?{display_name:post.author_display_name,forecast_position:post.author_position,specialties:post.author_specialties}:null;}
 function profileComplete(profile){return Boolean(String(profile?.display_name||'').trim()&&String(profile?.forecast_position||'').trim());}
@@ -104,13 +104,13 @@ function updatePreview(){
  el('preview-period').textContent='Valid: '+(formatPeriod(p.valid_start,p.valid_end)||(!p.valid_start&&!p.valid_end&&legacyPeriod)||'Select a date range');
  const confidence=el('preview-confidence');confidence.hidden=!p.confidence;confidence.dataset.level=p.confidence;confidence.textContent=p.confidence==='Not specified'?'Confidence not specified':p.confidence+' confidence';
  renderByline(el('preview-author'),editingId?editingProfile:staffProfile);
- el('preview-author-hint').textContent=editingId?'Original forecaster attribution is preserved.':profileComplete(staffProfile)?'Your assigned forecaster tags will be stamped when you publish.':'Ask an administrator to assign your public name and position before publishing.';
+ el('preview-author-hint').textContent=editingId?'Original forecaster attribution is preserved.':profileComplete(staffProfile)?'Your assigned forecaster tags will be stamped when you publish.':'Ask an administrator to assign your public name and position before submitting.';
 
 }
 function renderTags(){
  const tray=el('selected-tags');tray.replaceChildren();
  for(const [index,t] of tags.entries()){
-  const b=make(tray,'button','region-chip',t+' ×');b.type='button';b.disabled=busy;b.setAttribute('aria-label','Remove '+t);
+  const b=make(tray,'button','region-chip',t+' ');b.append(window.metlabsIcon('x'));b.type='button';b.disabled=busy;b.setAttribute('aria-label','Remove '+t);
   b.addEventListener('click',()=>{if(busy)return;tags.splice(index,1);renderTags();updatePreview();});
  }
  const suggestions=el('suggested-tags');suggestions.replaceChildren();
@@ -142,7 +142,7 @@ publishForm.addEventListener('input',updatePreview);
 
 function updateMode(){
  el('editor-mode').textContent=editingId?(activeDraftId?'Editing published discussion · saved draft':'Editing published discussion'):(activeDraftId?'Saved draft':'New discussion');
- publishButton.textContent=editingId?'Save published changes':'Publish discussion';
+ publishButton.textContent=editingId?'Submit revision for review':'Submit for review';
  saveDraftButton.textContent=activeDraftId?'Update draft':'Save draft';
  cancelEdit.hidden=!editingId&&!activeDraftId;
 }
@@ -152,13 +152,13 @@ function updateControls(){
  el('refresh-drafts').disabled=busy||!canPublish;signoutButton.disabled=busy;
  const profileNotice=el('profile-notice');
  profileNotice.hidden=!canPublish||!profileSchemaReady||Boolean(editingId)||profileComplete(staffProfile);
- if(!profileNotice.hidden)status('profile-notice','Your public name and position have not been assigned. You can save drafts, but an administrator must set your profile before you publish a new discussion.','error');
+ if(!profileNotice.hidden)status('profile-notice','Your public name and position have not been assigned. You can save drafts, but an administrator must set your profile before submitting a new discussion.','error');
  updatePreview();
  saveDraftButton.disabled=busy||!canPublish||!draftReady;
  newButton.disabled=busy;cancelEdit.disabled=busy;
  const notice=el('schema-notice');
  notice.hidden=!canPublish||(metadataReady&&draftReady&&profileSchemaReady);
- if(!notice.hidden)status('schema-notice','The updated forecast database is not ready. Run employee-portal.sql in Supabase, then reload this page. Existing public discussions remain available.','error');
+ if(!notice.hidden)status('schema-notice','The updated forecast database is not ready. Run employee-portal.sql and operations-center.sql in Supabase, then reload this page. Existing public discussions remain available.','error');
  renderTags();
  renderDrafts();
 }
@@ -178,7 +178,7 @@ function applyContent(data){
  baseline=fingerprint();updateMode();
 }
 function resetEditor(message='',kind=''){
- editingId=null;editingProfile=null;activeDraftId=null;activeDraftUpdated=null;legacyPeriod='';tags=[];
+ editingId=null;editingBaseUpdated=null;editingProfile=null;activeDraftId=null;activeDraftUpdated=null;legacyPeriod='';tags=[];
  publishForm.reset();applyContent({});status('publish-status',message,kind);updateControls();
 }
 function clearStaff(message='',kind='',keepLoginOpen=true){
@@ -192,14 +192,24 @@ function clearStaff(message='',kind='',keepLoginOpen=true){
 function focusEditor(){selectTab('create');editor.scrollIntoView({behavior:'smooth',block:'start'});el('post-title').focus({preventScroll:true});}
 function beginEdit(item){
  if(!activeUser||!canPublish||busy||!confirmReplace())return;
- editingId=item.id;editingProfile=profileFromPost(item);activeDraftId=null;activeDraftUpdated=null;
+ editingId=item.id;editingBaseUpdated=item.updated_at||null;editingProfile=profileFromPost(item);activeDraftId=null;activeDraftUpdated=null;
  const heading=postHeading(item);
  applyContent({title:heading.title,issuance_version:heading.issue,region_tags:postTags(item),valid_start:item.valid_start,valid_end:item.valid_end,legacy_period:!item.valid_start&&!item.valid_end?item.valid_period:'',confidence:item.confidence,synopsis:item.synopsis,body:item.body});
  status('publish-status','');updateControls();focusEditor();
 }
+function openReviewDraft(review){
+ if(!activeUser||!canPublish||busy||!confirmReplace())return;
+ editingId=review.discussion_id||null;
+ if(review.is_edit&&!editingId){status('publish-status','The original discussion no longer exists.','error');return;}
+ const current=posts.find(p=>p.id===editingId);
+ editingBaseUpdated=current?.updated_at||null;editingProfile=profileFromPost(current);
+ activeDraftId=null;activeDraftUpdated=null;
+ const p=review.content||{};applyContent({...p,legacy_period:!p.valid_start&&!p.valid_end?p.valid_period||'':''});
+ status('publish-status','Review returned to editor. Revise and submit again.','success');updateControls();focusEditor();
+}
 function beginDraft(item){
  if(!activeUser||!canPublish||busy||!confirmReplace())return;
- editingId=item.discussion_id||null;editingProfile=profileFromPost(posts.find(p=>p.id===editingId));activeDraftId=item.id;activeDraftUpdated=item.updated_at;applyContent(item.content||{});
+ editingId=item.discussion_id||null;editingBaseUpdated=posts.find(p=>p.id===editingId)?.updated_at||null;editingProfile=profileFromPost(posts.find(p=>p.id===editingId));activeDraftId=item.id;activeDraftUpdated=item.updated_at;applyContent(item.content||{});
  status('publish-status','Draft restored. Make changes, save again, or publish.','success');updateControls();focusEditor();
 }
 newButton.addEventListener('click',()=>{if(!busy&&confirmReplace()){resetEditor();el('post-title').focus();}});
@@ -334,29 +344,55 @@ async function openSession(session,snapshot){
   loginForm.reset();loginButton.disabled=false;showLogin(false);
   el('employee-dashboard').hidden=false;
   el('welcome-title').textContent='Welcome'+(staffProfile?.display_name?', '+staffProfile.display_name: ' to MetLabs')+'.';
+  window.MetLabsOps?.start({client,user:activeUser,selectTab,openReview:openReviewDraft,refreshForecasts:()=>Promise.all([loadDiscussions(),loadDrafts()])});
   selectTab(location.hash.slice(1)||'overview');
   await Promise.all([loadDiscussions(),loadDrafts()]);
  }catch(_){if(snapshot!==version)return;pendingSessionUser=null;clearStaff('Employee access could not be verified. Check your connection and sign in again.','error',true);loginButton.disabled=false;}
 }
 let currentTab='overview', alertRequest=0, alertLoaded=false, checking=false;
+let radarFrame=null;
 function lockDashboard(){
+ window.MetDesk?.stop();
+ window.MetLabsOps?.reset();
  el('employee-dashboard').hidden=true;el('alert-host').replaceChildren();alertLoaded=false;alertRequest++;
  status('alert-status','');el('alert-retry').hidden=true;
+ el('radar-host').replaceChildren();radarFrame=null;status('radar-status','');
 }
-function selectTab(tab){
+function selectTab(tab,section){
  if(!canPublish||!activeUser)return;
- if(!['overview','alert','create','published'].includes(tab))tab='overview';
+ const basic=['overview','radar','alert','create','published'];const operations=window.MetLabsOps?.tabs||[];
+ if(![...basic,...operations].includes(tab))tab='overview';
+ window.MetDesk?.stop();
  currentTab=tab;
- for(const name of ['overview','alert','create','published'])el('panel-'+name).hidden=name!==tab;
+ for(const name of basic)el('panel-'+name).hidden=name!==tab;
+ el('panel-operations').hidden=!operations.includes(tab);
+ if(operations.includes(tab))window.MetLabsOps.activate(tab,section);else window.MetLabsOps?.deactivate();
  for(const b of document.querySelectorAll('.portal-nav [data-tab]')){
   if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
  }
  history.replaceState(null,'','#'+tab);
+ if(tab==='overview')window.MetDesk.start(client,activeUser,selectTab);
  if(tab==='alert'&&!alertLoaded)loadAlert();
+ if(tab==='radar'&&!radarFrame)loadRadar();
  window.scrollTo({top:0,behavior:'instant'});
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>selectTab(b.dataset.tab)));
 window.addEventListener('hashchange',()=>selectTab(location.hash.slice(1)));
+// Use the existing public radar page in an integrated layout, only creating
+// the iframe after employee verification. No employee credentials are appended.
+function loadRadar(){
+ if(!canPublish||!activeUser)return;
+ const frame=document.createElement('iframe');
+ frame.title='MetLabs Radar workspace';
+ frame.referrerPolicy='no-referrer';
+ frame.src='radar.html?view=employee&v=1';
+ radarFrame=frame;
+ status('radar-status','Opening radar workspace…');
+ frame.addEventListener('load',()=>{if(radarFrame===frame&&canPublish)status('radar-status','');});
+ frame.addEventListener('error',()=>{if(radarFrame===frame&&canPublish)status('radar-status','Radar page could not be opened. Reload radar to try again.','error');});
+ el('radar-host').replaceChildren(frame);
+}
+el('radar-reload').addEventListener('click',loadRadar);
 async function loadAlert(){
  if(!canPublish||!activeUser)return;
  const request=++alertRequest,snapshot=version;
@@ -430,21 +466,21 @@ function validatePost(data){
 }
 publishForm.addEventListener('submit',async event=>{
  event.preventDefault();if(!activeUser||!canPublish||busy||!metadataReady||!draftReady||!profileSchemaReady)return;
- if(!editingId&&!profileComplete(staffProfile)){status('publish-status','Ask an administrator to assign your public name and position before publishing.','error');return;}
+ if(!editingId&&!profileComplete(staffProfile)){status('publish-status','Ask an administrator to assign your public name and position before submitting.','error');return;}
  if(el('region-input').value.trim()&&!addTag(el('region-input').value))return;
  const data=capture(),errorText=validatePost(data);if(errorText){status('publish-status',errorText,'error');return;}
- if(!window.confirm(editingId?'Publish these changes to the public discussion?':'Publish this discussion to the public forecast desk?'))return;
+ if(!window.confirm('Submit this forecast for lead-forecaster review? It will not be public until a different reviewer approves.'))return;
  const snapshot=version,id=editingId;
  const post={title:data.title,issuance_version:data.issuance_version,region_tags:data.region_tags,valid_start:data.valid_start||null,valid_end:data.valid_end||null,valid_period:formatPeriod(data.valid_start,data.valid_end)||data.legacy_period,confidence:data.confidence,synopsis:data.synopsis,body:data.body};
- setBusy(true);status('publish-status',id?'Saving published changes…':'Publishing…');
+ setBusy(true);status('publish-status','Submitting for review…');
  try{
-  const {data:published,error}=await client.rpc('metlabs_publish_forecast',{p_post:post,p_discussion_id:id,p_draft_id:activeDraftId,p_draft_updated_at:activeDraftUpdated});
-  if(error||!published)throw error||new Error('Publication did not complete');
+  const {data:published,error}=await client.rpc('metlabs_submit_forecast_review',{p_post:post,p_discussion_id:id,p_draft_id:activeDraftId,p_draft_updated_at:activeDraftUpdated,p_base_updated_at:editingBaseUpdated});
+  if(error||!published)throw error||new Error('Submission did not complete');
   if(snapshot!==version)return;
   selectedRegion=null;
   const [refreshed]=await Promise.all([loadDiscussions(),loadDrafts()]);
-  if(snapshot===version){const result=id?'Discussion updated.':'Discussion published.';resetEditor(refreshed?result:result+' Reload to see it.','success');}
- }catch(error){if(snapshot===version){status('publish-status','Could not publish. Your text and saved draft remain available. Check the migration, permissions, and connection.','error');console.warn('Forecast publish failed:',error.code||error.message);}}
+  if(snapshot===version){const result='Submitted for approval. Open Forecast approval to track its status.';resetEditor(result,'success');}
+ }catch(error){if(snapshot===version){status('publish-status','Could not submit. Your text and saved draft remain available. Check operations-center.sql, existing pending reviews, and your connection.','error');console.warn('Forecast publish failed:',error.code||error.message);}}
  finally{if(snapshot===version)setBusy(false);}
 });
 })();

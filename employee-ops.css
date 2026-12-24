@@ -1,0 +1,50 @@
+/* MetLabs Operations Center — compact, employee-only workspaces. */
+.employee-sidebar{height:100dvh;overflow-y:auto;gap:19px;scrollbar-width:thin}
+.portal-nav{gap:3px}
+.portal-nav .nav-group{padding:12px 10px 4px;text-transform:uppercase;letter-spacing:1px;color:#7597b7;font-size:10px;font-weight:700}
+.portal-nav button{padding:10px 9px}
+.employee-sidebar .back-public{margin-top:10px}
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.ops-card{display:grid;gap:13px;min-width:0;background:#0b2038;border:1px solid #2a485f;border-radius:13px;padding:19px;align-content:start}
+.ops-card h2,.ops-card h3,.ops-card p{margin:0}
+.ops-card h2{font-size:18px;letter-spacing:-.3px}
+.ops-card h3{font-size:15px}
+.ops-card p,.ops-muted{color:#a8bdd3;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.ops-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ops-toolbar .portal-heading{margin:0}
+.ops-toolbar button{white-space:nowrap}
+.ops-columns{display:grid;grid-template-columns:minmax(240px, .85fr) minmax(0,1.3fr);gap:15px;align-items:start}
+.ops-fields{display:grid;gap:11px;min-width:0}
+.ops-field{display:grid;gap:5px;font-size:12px;font-weight:700;color:#e6effb;min-width:0}
+.ops-field input,.ops-field select,.ops-field textarea{width:100%;box-sizing:border-box;min-width:0;padding:10px;border:1px solid #35556f;border-radius:7px;background:#07172d;color:#f7f9fc;font:14px Arial,Helvetica,sans-serif}
+.ops-field textarea{min-height:70px;resize:vertical}
+.ops-field input:focus,.ops-field select:focus,.ops-field textarea:focus{outline:2px solid #54b4ff;outline-offset:2px}
+.ops-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ops-row .action{font-size:12px;padding:8px 12px}
+.ops-list{display:grid;gap:10px;min-width:0}
+.ops-record{border:1px solid #294866;background:#081a30;border-radius:9px;padding:14px;display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+.ops-record h3{margin:0;font-size:16px}
+.ops-record .ops-record-body{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.5;color:#d4e4f4;font-size:13px}
+.ops-record .ops-meta{font-size:11px;color:#9ab4cc;line-height:1.4}
+.ops-tag{display:inline-block;padding:4px 8px;border:1px solid #385b75;border-radius:999px;color:#a8ddff;font-size:11px;font-weight:700}
+.ops-tag.good{color:#91e6ba;border-color:#427f63}.ops-tag.warn{color:#ffda8b;border-color:#877348}.ops-tag.bad{color:#ffb0b0;border-color:#975d5d}
+.ops-dl{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1.4fr);gap:5px 12px;margin:0;font-size:12px}
+.ops-dl dt{color:#9ab4cc}.ops-dl dd{margin:0;color:#e4effa;white-space:pre-wrap;overflow-wrap:anywhere}
+.ops-action-error{color:#ffc1c1}
+.ops-scroll{overflow-x:auto}
+.ops-table{border-collapse:collapse;width:100%;font-size:13px;color:#d5e5f5}
+.ops-table th,.ops-table td{text-align:left;padding:9px;border-bottom:1px solid #28435d;white-space:nowrap}
+.ops-table th{font-size:11px;color:#9db6cf;letter-spacing:.3px;text-transform:uppercase}
+.ops-links{display:flex;flex-wrap:wrap;gap:8px}
+.ops-link{border:1px solid #31516c;border-radius:7px;padding:9px 11px;color:#b5ddff;text-decoration:none;font-size:13px;font-weight:700}
+.ops-link:hover{background:#183858;color:#fff}
+.ops-section{margin-top:22px;display:grid;gap:12px}
+.ops-section>h2{margin:0;font-size:19px}
+.ops-canvas{width:100%;height:auto;display:block;border:1px solid #38586d;border-radius:9px;background:#06172a}
+.ops-sounding{width:100%;height:680px;border:1px solid #29455c;border-radius:9px}
+.ops-dashboard-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px;margin-top:10px}
+.ops-dashboard-links button{border:1px solid #244665;background:#0b2038;color:#d8eaff;text-align:left;padding:13px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+.ops-dashboard-links button:hover{background:#143655}
+.ops-overview-section{margin-top:26px}.ops-overview-section h2{font-size:17px;margin-bottom:8px}
+@media(max-width:1000px){.ops-columns{grid-template-columns:1fr}}
+@media(max-width:900px){.employee-sidebar{height:auto;max-height:none;overflow:visible}.portal-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-nav .nav-group{grid-column:1/-1;padding:8px 4px 2px}.portal-nav button{padding:10px 7px}.employee-sidebar .back-public{margin:4px 0}}

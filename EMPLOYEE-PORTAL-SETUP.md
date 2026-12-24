@@ -1,5 +1,7 @@
 # MetLabs Employee Portal — deployment
 
+**Radar update:** If the employee portal is already working, upload only the four updated files `employee.html`, `employee-portal.js`, `employee-portal.css`, and `radar.html`. No new SQL or storage upload is required. The Radar tab is employee-gated, but the underlying existing radar page remains public by design.
+
 This version keeps your existing public forecast discussions, staff profiles,
 private drafts, radar, winter weather, thermodynamics and analytics. Employees
 are accounts already approved in `public.metlabs_forecast_editors`.
@@ -71,11 +73,11 @@ page. The SQL and setup guides do not need to be publicly hosted.
 - Logged out: open the home page; Employee Login appears beside Get in touch.
 - Direct `employee.html#alert`: only the login form appears.
 - Sign in with an authenticated non-editor: portal stays locked.
-- Approved employee: Dashboard, Met Labs Alert, Create forecasts, Published
-  forecasts are available. Test the actual alert map, export PNG, private
+- Approved employee: Dashboard, Radar, Met Labs Alert, Create forecasts, Published
+  forecasts are available. Test switching into/out of Radar, loading its products and point soundings, the actual alert map, export PNG, private
   draft save/resume and public forecast publication.
 - Public forecast page: read published discussions, never see editing controls.
-- Sign out: dashboard closes, editor contents clear, studio frame is destroyed.
+- Sign out: dashboard closes, editor contents clear, studio and radar frames are destroyed.
 - Verify employee-only storage download and draft/publish access with a normal
   account; verify the employee-tools bucket is not public.
 

@@ -204,6 +204,21 @@ button.point-action{border:1px solid #52758d;background:#112e45;color:white;padd
 </style>
   <link rel="stylesheet" href="metlabs-header.css?v=employee-20261223">
   <script src="metlabs-header.js?v=employee-20261223" defer></script>
+<script>
+  // Employee embed is a display mode, not an authorization boundary.
+  if (window.self !== window.top && new URLSearchParams(location.search).get('view') === 'employee') {
+    document.documentElement.classList.add('employee-radar-embed');
+  }
+</script>
+<style>
+html.employee-radar-embed #metlabs-site-header{display:none!important}
+html.employee-radar-embed main{padding:14px;max-width:none}
+html.employee-radar-embed .heading{margin-bottom:12px;gap:10px}
+html.employee-radar-embed .heading h1{display:none}
+html.employee-radar-embed .heading p{font-size:13px}
+html.employee-radar-embed #map{height:clamp(360px,57vh,680px)}
+@media(max-width:540px){html.employee-radar-embed main{padding:8px}html.employee-radar-embed #map{height:clamp(340px,50vh,500px)}}
+</style>
 </head><body>
 <nav id="metlabs-site-header" aria-label="Main navigation">
   <a class="ml-brand" href="index.html" aria-label="MetLabs home" data-page="index">
@@ -290,6 +305,19 @@ if (!window.L) {
   statusLine.textContent = 'Map unavailable. Open NWS radar below.';
 } else {
   const map = L.map('map', {minZoom: 3, maxZoom: 12}).setView([35.23, -80.84], 7);
+  // Leaflet must recalculate its viewport when the employee switches away
+  // from this tab and returns, or when the responsive dashboard changes width.
+  if (document.documentElement.classList.contains('employee-radar-embed') && 'ResizeObserver' in window) {
+    let resizeFrame=0;
+    const observer=new ResizeObserver(entries=>{
+      const rect=entries[0]?.contentRect;
+      if(!rect||rect.width<1||rect.height<1)return;
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame=requestAnimationFrame(()=>map.invalidateSize({pan:false,debounceMoveend:true}));
+    });
+    observer.observe(map.getContainer());
+  }
+
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     className: 'street-basemap',
     detectRetina: true, maxZoom: 19,
