@@ -36,7 +36,7 @@
     }
     window.addEventListener('hashchange', updateCurrent);
     window.addEventListener('pageshow', updateCurrent);
-    window.matchMedia('(max-width: 960px)').addEventListener('change', () => setOpen(false));
+    window.matchMedia('(max-width: 1200px)').addEventListener('change', () => setOpen(false));
     updateCurrent();
     setOpen(false);
     button.hidden = false;

@@ -1,3 +1,5 @@
+> **Employee portal update:** For this version, follow [EMPLOYEE-PORTAL-SETUP.md](EMPLOYEE-PORTAL-SETUP.md) and run employee-portal.sql, not the older migration sequence below.
+
 # MetLabs Forecast Desk — Supabase setup
 
 The rest of your site remains public. Every existing Forecast navigation link and

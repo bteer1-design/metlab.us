@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="MetLabs employee portal." />
+  <title>Employee Portal | MetLabs</title>
+  <meta name="robots" content="noindex,nofollow">
+  <!-- MetLabs forecast desk 2.1: multi-region editor, private drafts and assigned staff tags -->
+<style>
+    :root {
+      color-scheme: dark;
+      --navy: #071b38;
+      --navy-deep: #02091a;
+      --blue: #1688ff;
+      --blue-bright: #54b4ff;
+      --cyan: #67d9e8;
+      --white: #f7f9fc;
+      --muted: #9db2ca;
+      --line: rgba(99, 164, 222, .23);
+      --panel: rgba(7, 27, 56, .76);
+      --green: #6fe0b0;
+      --amber: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(circle at 78% 12%, rgba(22, 136, 255, .16), transparent 28rem),
+        linear-gradient(145deg, var(--navy-deep), var(--navy));
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, select, input, textarea { font: inherit; }
+    .shell { max-width: 1440px; min-height: 100vh; margin: auto; }
+    nav { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 38px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 48px; width: 48px; object-fit: contain; }
+    .brand-name { font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
+    .navlinks { display: flex; align-items: center; gap: 28px; font-size: 13px; font-weight: 700; }
+    .navlinks a { color: var(--muted); }
+    .navlinks a:hover, .navlinks a[aria-current="page"] { color: var(--white); }
+    .nav-cta { padding: 12px 18px; border: 1px solid var(--blue); border-radius: 999px; color: var(--white) !important; }
+    main { padding: 72px 38px 86px; }
+    .page-heading { max-width: 850px; margin-bottom: 42px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--blue-bright); font: 12px monospace; letter-spacing: 2px; text-transform: uppercase; }
+    .eyebrow::before { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-bright); content: ""; }
+    h1 { margin: 22px 0 18px; font-size: clamp(48px, 7vw, 82px); line-height: .96; letter-spacing: -.065em; }
+    .page-heading p { max-width: 680px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
+    .desk { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 24px 80px rgba(0, 0, 0, .2); }
+    .desk-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 28px; border-bottom: 1px solid var(--line); }
+    .desk-head h2 { margin: 0; font-size: 18px; }
+    .desk-label { color: var(--muted); font: 11px monospace; letter-spacing: 1.3px; text-transform: uppercase; }
+    .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 18px 28px; border-bottom: 1px solid var(--line); }
+    .filter-label { margin-right: 5px; color: var(--muted); font: 11px monospace; letter-spacing: 1px; text-transform: uppercase; }
+    .region-filter { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+    .region-filter:hover, .region-filter[aria-pressed="true"] { border-color: var(--blue); background: rgba(22, 136, 255, .15); color: var(--white); }
+    .discussion-list { display: grid; gap: 16px; padding: 24px 28px 30px; }
+    .discussion { padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: rgba(2, 9, 26, .28); }
+    .discussion-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
+    .region-name { margin: 0 0 8px; color: var(--cyan); font: 12px monospace; letter-spacing: 1.5px; text-transform: uppercase; }
+    .discussion h3 { margin: 0; font-size: clamp(21px, 3vw, 29px); line-height: 1.2; letter-spacing: -.035em; }
+    .confidence { flex: 0 0 auto; padding: 7px 10px; border: 1px solid rgba(111, 224, 176, .35); border-radius: 999px; color: var(--green); font: 11px monospace; letter-spacing: .8px; text-transform: uppercase; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 20px; color: var(--muted); font: 12px monospace; }
+    .meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .meta span::before { width: 5px; height: 5px; border-radius: 50%; background: var(--blue-bright); content: ""; }
+    .discussion-body { max-width: 900px; color: #dce8f5; font-size: 15px; line-height: 1.78; }
+    .discussion-body p { margin: 0 0 15px; }
+    .discussion-body p:last-child { margin-bottom: 0; }
+    .discussion-body h4 { margin: 22px 0 8px; color: var(--white); font-size: 13px; font-family: monospace; letter-spacing: 1px; text-transform: uppercase; }
+    .discussion-body ul { margin: 8px 0 16px; padding-left: 21px; }
+    .discussion-body li { margin: 5px 0; }
+    .empty { padding: 52px 24px; text-align: center; }
+    .empty-mark { display: grid; width: 48px; height: 48px; margin: 0 auto 17px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--blue-bright); font-size: 22px; }
+    .empty h3 { margin: 0 0 10px; font-size: 22px; }
+    .empty p { max-width: 570px; margin: 0 auto; color: var(--muted); line-height: 1.65; }
+    .empty code { color: var(--cyan); font-size: .92em; }
+    .guidance { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+    .guide-card { padding: 23px 24px; border: 1px solid var(--line); border-radius: 14px; background: rgba(7, 27, 56, .58); }
+    .guide-card h2 { margin: 0 0 12px; font-size: 16px; }
+    .guide-card p, .guide-card li { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .guide-card p { margin: 0; }
+    .guide-card ul { margin: 0; padding-left: 19px; }
+    .guide-card li + li { margin-top: 5px; }
+    .contact-link { display: inline-block; margin-top: 15px; color: var(--blue-bright); font-size: 13px; font-weight: 700; }
+    .contact-link:hover { color: var(--white); }
+    .desk-note { padding: 15px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.55; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 38px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .footer-meta { display: flex; align-items: center; gap: 22px; }
+    [hidden] { display: none !important; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+    @media (max-width: 760px) {
+      nav { padding: 18px 22px; gap: 12px; }
+      .brand img { height: 40px; width: 40px; }
+      .navlinks { gap: 14px; font-size: 12px; }
+      .navlinks a[href="index.html#about"] { display: none; }
+      .nav-cta { padding: 10px 12px; }
+      main { padding: 56px 22px 66px; }
+      .desk-head { align-items: flex-start; flex-direction: column; padding: 20px; }
+      .filters { padding: 16px 20px; }
+      .discussion-list { padding: 18px 20px 22px; }
+      .discussion { padding: 20px; }
+      .guidance { grid-template-columns: 1fr; }
+      .desk-note { padding: 15px 20px; }
+      footer { padding: 22px; }
+    }
+    @media (max-width: 520px) {
+      .discussion-top { flex-direction: column; }
+      .confidence { order: -1; }
+    }
+    @media (max-width: 420px) {
+      .brand-name { display: none; }
+      .navlinks { gap: 10px; font-size: 11px; }
+      .nav-cta { padding: 9px 10px; }
+      .page-heading p { font-size: 16px; }
+      footer { align-items: flex-start; flex-direction: column; }
+      .footer-meta { flex-wrap: wrap; gap: 12px; }
+    }
+    .access-card { max-width: 500px; margin-bottom: 24px; padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 24px 80px rgba(0,0,0,.22); }
+    .access-card h2, .editor h2 { margin: 0 0 12px; font-size: 24px; letter-spacing: -.5px; }
+    .access-description, .field-hint { color: var(--muted); line-height: 1.6; margin: 0 0 20px; font-size: 14px; }
+    .form-stack { display: grid; gap: 17px; }
+    .form-grid { display: grid; gap: 17px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .field { display: grid; gap: 8px; min-width: 0; }
+    .field label { color: var(--white); font-size: 13px; font-weight: 700; }
+    .field input, .field textarea, .field select { width: 100%; color: var(--white); border: 1px solid var(--line); background: var(--navy-deep); padding: 12px; border-radius: 8px; outline-offset: 3px; }
+    .field textarea { min-height: 100px; resize: vertical; line-height: 1.55; }
+    #post-body { min-height: 245px; }
+    .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--blue-bright); }
+    .action { border: 1px solid var(--blue); background: var(--blue); color: white; border-radius: 9px; padding: 12px 18px; cursor: pointer; font-weight: 700; }
+    .action.secondary { background: transparent; border-color: var(--line); }
+    .action:disabled { opacity: .5; cursor: not-allowed; }
+    .action:not(:disabled):hover { background: #126fd5; }
+    .action.secondary:not(:disabled):hover { background: rgba(22,136,255,.15); }
+    .status { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+    .status:not(:empty) { padding: 10px 12px; border-radius: 7px; background: rgba(22,136,255,.08); }
+    .status[data-kind="error"]:not(:empty) { color: #ffb5b5; background: rgba(255,93,93,.10); }
+    .status[data-kind="success"]:not(:empty) { color: var(--green); background: rgba(111,224,176,.08); }
+    .staff-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+    .staff-bar span { color: var(--muted); font: 12px monospace; }
+    .discussion-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+    .discussion-actions .action { padding: 8px 13px; font-size: 13px; }
+    .account-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 16px 20px; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    .account-info { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+    .account-info strong { font-size: 14px; }
+    .account-info span { color: var(--cyan); font: 11px monospace; text-transform: uppercase; letter-spacing: 1px; }
+    .editor { padding: 28px; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+    .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .form-actions .status { flex: 1; min-width: 180px; }
+    .discussion-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .discussion h3, .discussion-body, .region-name { overflow-wrap: anywhere; }
+    .desk-error { margin: 18px 28px; }
+    .desk-error button { margin-top: 12px; }
+    @media (max-width: 600px) {
+      .access-card, .editor { padding: 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .desk-error { margin: 16px 20px; }
+    }
+  @media(max-width:780px){nav,.navlinks{flex-wrap:wrap}.navlinks{row-gap:10px}}
+    /* Forecast desk editor and consistent publication headers */
+    .page-heading { margin-bottom: 32px; }
+    .page-heading h1 { font-size: clamp(42px,6vw,72px); }
+    .editor-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+    .editor-head h2 { margin:0 0 7px; }
+    .editor-head p { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+    .editor-mode { color:var(--cyan); font:11px monospace; letter-spacing:.9px; text-transform:uppercase; }
+    .editor-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,280px); gap:24px; align-items:start; }
+    .editor-section { display:grid; gap:14px; }
+    .editor-section h3 { margin:0; font-size:15px; font-weight:750; }
+    .editor-section + .editor-section { border-top:1px solid var(--line); padding-top:19px; }
+    .form-grid.three {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);}
+    .field-span { grid-column:1/-1; }
+    .field .hint { margin:0; color:var(--muted); font-size:12px; line-height:1.4; }
+    .date-range { display:grid; grid-template-columns:1fr 1fr; gap:12px; min-width:0; }
+    .date-range label { display:grid; gap:7px; color:var(--muted); font-size:12px; }
+    input[type="date"] { min-width:0; min-height:44px; }
+    .tag-tray, .suggested-tags, .post-tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag-tray:empty::before { content:"No regions selected"; color:var(--muted); font-size:12px; padding:6px 0; }
+    .region-chip { display:inline-flex; align-items:center; gap:6px; max-width:100%; border:1px solid #346a96; border-radius:999px; padding:5px 10px; color:#bbebff; background:#0e3658; font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
+    button.region-chip { cursor:pointer; font-weight:650; }
+    .region-chip:hover { border-color:var(--cyan); }
+    .tag-suggestion { border:1px solid var(--line); border-radius:999px; padding:6px 10px; background:transparent; color:var(--muted); cursor:pointer; font-size:12px; }
+    .tag-suggestion[aria-pressed="true"] { color:var(--cyan); border-color:#346a96; background:#0e3658; }
+    .tag-entry { display:flex; align-items:center; gap:8px; }
+    .tag-entry input { flex:1; min-width:0; }
+    .tag-entry .action { white-space:nowrap; padding:12px 14px; }
+    .editor-sidebar { min-width:0; background:#07172d; border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .draft-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:13px; }
+    .draft-heading h3 { font-size:15px; margin:0; }
+    .draft-count { color:var(--muted); font-size:12px; }
+    .draft-list { display:grid; gap:8px; }
+    .draft-row { border:1px solid var(--line); border-radius:9px; padding:11px; background:#081c34; min-width:0; }
+    .draft-row.is-active { border-color:var(--blue-bright); }
+    .draft-row h4 { font-size:13px; margin:0 0 6px; overflow-wrap:anywhere; }
+    .draft-row p { font-size:11px; line-height:1.4; color:var(--muted); margin:0 0 9px; }
+    .draft-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+    .draft-buttons .action { padding:7px 10px; font-size:12px; }
+    .draft-buttons .draft-delete { color:#ffb6b6; }
+    .draft-empty { color:var(--muted); font-size:12px; line-height:1.5; margin:0; }
+    .draft-sidebar-note { margin:14px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .header-preview { border:1px solid var(--line); background:#08182e; border-radius:11px; padding:15px 17px; }
+    .preview-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin:0 0 10px; }
+    .issue-line { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 9px; }
+    .issue-kicker { color:var(--blue-bright); font:11px monospace; font-weight:bold; letter-spacing:1.1px; text-transform:uppercase; }
+    .issue-badge { color:#c5eaff; border:1px solid #346a96; border-radius:5px; background:#112e4d; font:11px monospace; padding:4px 7px; white-space:nowrap; }
+    .header-preview h4 { font-size:19px; margin:0 0 10px; line-height:1.2; overflow-wrap:anywhere; }
+    .preview-period { color:var(--muted); font-size:12px; margin:10px 0 0; }
+    .discussion { padding:0; overflow:hidden; }
+    .discussion-top { padding:23px 24px 18px; margin:0; align-items:flex-start; border-bottom:1px solid var(--line); background:linear-gradient(120deg,#0e2946,#0a1a30); }
+    .discussion-top > div { min-width:0; flex:1; }
+    .discussion-top h3 { font-size:clamp(21px,3vw,29px); margin:0 0 13px; }
+    .discussion .meta { margin:0; padding:14px 24px; border-bottom:1px solid var(--line); gap:10px 22px; }
+    .meta > span { display:grid; gap:4px; font:12px Arial,Helvetica,sans-serif; color:#ddebf9; }
+    .discussion .meta span::before { display:none; }
+    .meta-key { color:var(--muted); font:10px monospace; text-transform:uppercase; letter-spacing:.7px; }
+    .discussion-body { max-width:none; padding:20px 24px 24px; }
+    .discussion-body .synopsis { margin:0 0 18px; padding:12px 15px; border-left:3px solid var(--blue-bright); background:rgba(22,136,255,.08); border-radius:0 7px 7px 0; }
+    .discussion-actions { margin:0; padding:0 24px 20px; }
+    .confidence[data-level="Low"] { color:#ffb7ab; border-color:#935b58; }
+    .confidence[data-level="Moderate"],.confidence[data-level="Mixed"] { color:var(--amber); border-color:#7a6550; }
+    .confidence[data-level="Not specified"] { color:var(--muted); border-color:var(--line); }
+    #schema-notice { margin:0 0 17px; }
+    @media (max-width:1000px) { .editor-layout { grid-template-columns:1fr; } .editor-sidebar { grid-row:2; } .draft-list { grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); } }
+    @media (max-width:660px) { .form-grid.three {grid-template-columns:1fr;} .discussion-top {padding:19px 17px 15px;} .discussion .meta {padding:13px 17px;} .discussion-body {padding:16px 17px 19px;} .discussion-actions {padding:0 17px 16px;} .date-range {grid-template-columns:1fr;} .form-actions .status{ flex-basis:100%; } .editor-layout{gap:18px;} }
+    .forecaster-byline {display:flex;align-items:center;flex-wrap:wrap;gap:7px 9px;margin:12px 0 0;min-width:0;}
+    .byline-name {color:var(--white);font-size:13px;font-weight:700;overflow-wrap:anywhere;}
+    .byline-label {color:var(--muted);font-size:12px;}
+    .forecaster-tag {display:inline-block;max-width:100%;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;}
+    .forecaster-tag.position {color:var(--blue-bright);border-color:rgba(84,180,255,.4);background:rgba(22,136,255,.13);}
+    .forecaster-tag.specialty {color:var(--cyan);border-color:rgba(103,217,232,.28);background:rgba(103,217,232,.07);}
+    .account-info .forecaster-byline {margin:4px 0 0;}
+    .account-info .forecaster-tag {text-transform:none;font:700 11px Arial,Helvetica,sans-serif;letter-spacing:0;}
+    .account-info .forecaster-tag.position {color:var(--blue-bright);}
+    .account-info .forecaster-tag.specialty {color:var(--cyan);}
+    .header-preview .forecaster-byline {margin-top:10px;}
+    .header-preview .hint {color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0 0;}
+    .preview-header-row {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    #profile-notice {margin:0 0 17px;}
+    .draft-heading .action {padding:5px 8px;font-size:11px;}
+    #draft-status {margin-top:9px;}
+  </style>
+  <link rel="stylesheet" href="metlabs-header.css?v=20261220">
+  <script src="metlabs-header.js?v=20261220" defer></script>
+  <link rel="stylesheet" href="employee-portal.css">
+</head>
+<body class="employee-page">
+  <noscript><p class="noscript">JavaScript is required to verify employee access.</p></noscript>
+  <section id="employee-login" class="employee-login">
+    <div class="login-brand"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt="" width="64" height="64"><div><strong>METLABS</strong><span>Employee portal</span></div></div>
+      <section class="access-card" id="access-card" aria-labelledby="access-title">
+        <h2 id="access-title">Employee login</h2>
+        <p class="access-description">Sign in with your approved MetLabs employee account.</p>
+        <form id="login-form" class="form-stack">
+          <div class="field"><label for="login-email">Email address</label><input id="login-email" type="email" autocomplete="username" required maxlength="320" /></div>
+          <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required /></div>
+          <button class="action" id="login-button" type="submit" disabled>Sign in</button>
+          <p class="status" id="login-status" role="status" aria-live="polite">Checking employee access…</p>
+        </form>
+        <p class="field-hint" style="margin:18px 0 0">Need access? <a class="contact-link" style="margin:0" href="mailto:hello@metlab.us?subject=Employee%20Portal%20Access">Contact MetLabs</a>.</p>
+      </section>
+
+    <a class="back-public" href="index.html">← Return to website</a>
+    <button id="staff-login-toggle" type="button" hidden></button>
+  </section>
+  <div id="employee-dashboard" class="employee-dashboard" hidden>
+    <aside class="employee-sidebar">
+      <a class="portal-brand" href="index.html"><img src="Met%20Labs%20Storm%20Cloud%20Logo.webp" alt=""><div><strong>METLABS</strong><span>Employee portal</span></div></a>
+      <nav aria-label="Employee navigation" class="portal-nav">
+        <button type="button" data-tab="overview" aria-current="page"><span aria-hidden="true">▦</span>Dashboard</button>
+        <button type="button" data-tab="alert"><span aria-hidden="true">⚡</span>Met Labs Alert</button>
+        <button type="button" data-tab="create"><span aria-hidden="true">＋</span>Create forecasts</button>
+        <button type="button" data-tab="published"><span aria-hidden="true">▤</span>Published forecasts</button>
+      </nav>
+      <a class="back-public" href="forecast.html">↗ View public forecast desk</a>
+    </aside>
+    <main class="employee-main" id="forecast-content">
+        <div class="account-bar" id="account-bar" hidden>
+          <div class="account-info"><strong id="account-email"></strong><span id="account-role">Forecast reader</span><div class="forecaster-byline" id="account-tags" hidden></div></div>
+          <button class="action secondary" id="signout-button" type="button">Sign out</button>
+          <p class="status" id="account-status" role="status" aria-live="polite"></p>
+        </div>
+
+      <section id="panel-overview" class="portal-panel">
+        <div class="portal-heading"><p class="eyebrow">Employee workspace</p><h1 id="welcome-title">Welcome to MetLabs.</h1><p>Access your forecasting and alert production tools.</p></div>
+        <div class="portal-grid">
+          <button type="button" class="portal-card" data-tab="alert"><span class="portal-icon" aria-hidden="true">⚡</span><strong>Met Labs Alert</strong><span>Create weather alert maps and graphics using Alert Studio.</span><span class="portal-link">Open Alert Studio →</span></button>
+          <button type="button" class="portal-card" data-tab="create"><span class="portal-icon" aria-hidden="true">＋</span><strong>Create forecasts</strong><span>Write discussions, assign region tags and save private drafts.</span><span class="portal-link">Open forecast editor →</span></button>
+          <button type="button" class="portal-card" data-tab="published"><span class="portal-icon" aria-hidden="true">▤</span><strong>Published forecasts</strong><span>Review and edit previously issued discussions.</span><span class="portal-link">Manage forecasts →</span></button>
+        </div>
+      </section>
+      <section id="panel-alert" class="portal-panel" hidden>
+        <div class="portal-heading"><p class="eyebrow">Alert production</p><h1>Met Labs Alert</h1><p>Create and export alert graphics using the existing Met Labs Alert Studio.</p></div>
+        <div class="alert-toolbar"><p class="status" id="alert-status" role="status" aria-live="polite"></p><button type="button" id="alert-retry" class="action secondary" hidden>Retry loading studio</button></div>
+        <div id="alert-host"></div>
+      </section>
+      <section id="panel-create" class="portal-panel" hidden>
+        <div class="portal-heading"><p class="eyebrow">Forecast operations</p><h1>Create forecasts</h1><p>Compose a new forecast or resume a saved draft.</p></div>
+        <section class="editor" id="editor" hidden aria-labelledby="editor-title">
+          <div class="editor-head">
+            <div><div class="editor-mode" id="editor-mode">New discussion</div><h2 id="editor-title">Forecast editor</h2><p>Write a discussion, save it privately, or publish it to the public desk.</p></div>
+            <button class="action secondary" id="new-discussion" type="button">New discussion</button>
+          </div>
+          <p class="status" id="schema-notice" role="status" hidden></p>
+          <p class="status" id="profile-notice" role="status" hidden></p>
+          <div class="editor-layout">
+            <form class="form-stack" id="publish-form" novalidate>
+              <section class="editor-section" aria-labelledby="details-title">
+                <h3 id="details-title">Discussion details</h3>
+                <div class="form-grid">
+                  <div class="field field-span"><label for="post-title">Discussion title</label><input id="post-title" maxlength="160" placeholder="Winter Weather Outlook" /></div>
+                  <div class="field"><label for="post-issue">Issuance version</label><select id="post-issue"><option value="">Select issuance version</option></select><input id="post-issue-custom" type="text" inputmode="decimal" maxlength="9" placeholder="e.g. 5.0" aria-label="Custom issuance version" hidden /></div>
+                  <div class="field"><label for="post-confidence">Forecast confidence</label><select id="post-confidence"><option value="">Choose confidence</option><option value="Low">Low</option><option value="Moderate">Moderate</option><option value="High">High</option><option value="Mixed">Mixed</option><option value="Not specified">Not specified</option></select></div>
+                  <div class="field field-span"><label id="region-tag-label" for="region-input">Region tags</label><div class="tag-tray" id="selected-tags" aria-label="Selected region tags"></div>
+                    <div class="suggested-tags" id="suggested-tags" aria-label="Suggested regions"></div>
+                    <div class="tag-entry"><input id="region-input" maxlength="80" placeholder="Create your own region tag…" /><button class="action secondary" id="add-tag" type="button">Add tag</button></div>
+                    <p class="hint" id="tag-hint">Select multiple regions or add your own. Up to 10 tags.</p>
+                  </div>
+                  <div class="field field-span"><label id="period-label">Valid period</label><div class="date-range" role="group" aria-labelledby="period-label"><label for="post-start">Start date<input type="date" id="post-start" /></label><label for="post-end">End date<input type="date" id="post-end" /></label></div><p class="hint" id="date-hint">Choose the first and last calendar dates, inclusive.</p></div>
+                </div>
+                <div class="header-preview" aria-label="Publication header preview">
+                  <p class="preview-label">Header preview</p>
+                  <div class="preview-header-row"><div class="issue-line"><span class="issue-kicker">Weather discussion</span><span id="preview-issue" class="issue-badge" hidden></span></div><span class="confidence" id="preview-confidence" hidden></span></div>
+                  <h4 id="preview-title">Discussion title</h4>
+                  <div class="post-tags" id="preview-tags"></div>
+                  <div class="forecaster-byline" id="preview-author"></div>
+                  <p class="preview-period" id="preview-period">Valid period not selected</p>
+                  <p class="hint" id="preview-author-hint"></p>
+                </div>
+              </section>
+              <section class="editor-section" aria-labelledby="content-title">
+                <h3 id="content-title">Forecast content</h3>
+                <div class="field"><label for="post-synopsis">Synopsis</label><textarea id="post-synopsis" maxlength="600" placeholder="Briefly summarize the main forecast takeaway."></textarea></div>
+                <div class="field"><label for="post-body">Forecast discussion</label><textarea id="post-body" maxlength="20000" placeholder="Write the full discussion, including timing, impacts, and uncertainty."></textarea></div>
+              </section>
+              <div class="form-actions"><button class="action" id="publish-button" type="submit">Publish discussion</button><button class="action secondary" id="save-draft" type="button">Save draft</button><button class="action secondary" id="cancel-edit" type="button" hidden>Close editor</button><p id="publish-status" class="status" role="status" aria-live="polite"></p></div>
+            </form>
+            <aside class="editor-sidebar" aria-labelledby="drafts-title">
+              <div class="draft-heading"><h3 id="drafts-title">My drafts</h3><span class="draft-count" id="draft-count">0</span><button class="action secondary" type="button" id="refresh-drafts">Refresh</button></div>
+              <div class="draft-list" id="draft-list"><p class="draft-empty">No saved drafts yet.</p></div>
+              <p class="status" id="draft-status" role="status" aria-live="polite"></p>
+              <p class="draft-sidebar-note">Private to your editor account. Drafts are never shown in the public discussion list.</p>
+            </aside>
+          </div>
+        </section>
+
+      </section>
+      <section id="panel-published" class="portal-panel" hidden>
+        <div class="portal-heading"><p class="eyebrow">Forecast operations</p><h1>Published forecasts</h1><p>Review existing discussions and select a forecast to edit.</p></div>
+      <section class="desk" aria-labelledby="desk-title">
+        <div class="desk-head">
+          <h2 id="desk-title">Latest regional discussions</h2>
+          <span class="desk-label" id="discussion-count" aria-live="polite">Loading discussions…</span>
+        </div>
+        <div class="filters" id="region-filters" hidden aria-label="Filter forecast discussions by region">
+          <span class="filter-label">Filter by region tag</span>
+        </div>
+        <div class="discussion-list" id="discussion-list" hidden aria-live="polite"></div>
+        <div class="desk-error" id="desk-error" hidden><p class="status" id="desk-status" role="status" aria-live="polite"></p><button class="action secondary" id="retry-button" type="button">Reload discussions</button></div>
+        <div class="empty" id="empty-state" hidden>
+          <div class="empty-mark" aria-hidden="true">↗</div>
+          <h3 id="empty-title">No discussions posted yet</h3>
+          <p id="empty-copy">New regional outlooks will appear here once an editor publishes them.</p>
+        </div>
+        <div class="desk-note">MetLabs forecast discussions are editorial outlooks, not official National Weather Service products or warnings. Always follow official alerts and local emergency guidance.</div>
+      </section>
+
+      </section>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=public-20261218"></script>
+  <script src="employee-portal.js"></script>
+</body>
+</html>

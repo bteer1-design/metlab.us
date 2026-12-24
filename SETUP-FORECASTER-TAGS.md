@@ -1,3 +1,5 @@
+> **Employee portal update:** For this version, follow [EMPLOYEE-PORTAL-SETUP.md](EMPLOYEE-PORTAL-SETUP.md) and run employee-portal.sql, not the older migration sequence below.
+
 # MET LABS | Forecaster tags update
 
 This patch is based on the latest saved Models v1 Forecast page and Public Forecast Desk JavaScript. It retains the existing Models/Winter Weather navigation and current site colors. It only replaces the two Forecast Desk files—no changes are needed to the other MET LABS pages or the configured Supabase key.
