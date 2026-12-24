@@ -241,7 +241,9 @@ begin
  if p_decision='withdrawn' then
   if r.submitter_id is distinct from auth.uid() then raise exception 'Only submitter can withdraw' using errcode='42501'; end if;
  elsif p_decision in ('approved','returned') then
-  if coalesce(public.metlabs_ops_role(),'') not in ('lead','admin') or r.submitter_id=auth.uid() then raise exception 'A different lead or administrator must review' using errcode='42501'; end if;
+ if coalesce(public.metlabs_ops_role(),'') not in ('lead','admin')
+or (r.submitter_id=auth.uid()
+and public.metlabs_ops_role() <> 'admin') then raise exception 'A different lead or administrator must review' using errcode='42501'; end if;
   if p_decision='returned' and char_length(btrim(coalesce(p_feedback,'')))=0 then raise exception 'Return feedback required'; end if;
  else raise exception 'Invalid review decision'; end if;
  select coalesce(display_name,'MetLabs employee') into reviewer from public.metlabs_forecast_editors where user_id=auth.uid();
