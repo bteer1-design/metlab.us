@@ -189,7 +189,7 @@ async function renderReviews(host,k){
   if(r.status==='pending'){
    const actions=h('div','ops-row');const feedback=h('textarea');feedback.maxLength=3000;feedback.placeholder='Review feedback (required when returning)';feedback.setAttribute('aria-label','Review feedback');
    async function resolve(decision){if(decision==='approved'&&!confirm('Approve and publish this forecast to the public MetLabs website?'))return;if(decision==='withdrawn'&&!confirm('Withdraw this review?'))return;if(decision==='returned'&&!feedback.value.trim()){status('Enter review feedback first.','error');return}const snap=token;try{const {error}=await session.client.rpc('metlabs_resolve_forecast_review',{p_review_id:r.id,p_decision:decision,p_feedback:feedback.value.trim()});if(error)throw error;if(active(snap)){status(decision==='approved'?'Forecast approved and published.':'Review updated.','success');session.refreshForecasts();reload()}}catch(e){if(active(snap))status(errorText(e),'error')}}
-   if(isLead()&&r.submitter_id!==session.user.id){n.append(put(h('label','ops-field'),h('span','','Reviewer feedback'),feedback));actions.append(button('Approve & publish',()=>resolve('approved'),true),button('Return for revision',()=>resolve('returned')))}
+   if(isAdmin() || (isLead() && r.submitter_id !== session.user.id)){n.append(put(h('label','ops-field'),h('span','','Reviewer feedback'),feedback));actions.append(button('Approve & publish',()=>resolve('approved'),true),button('Return for revision',()=>resolve('returned')))}
    if(r.submitter_id===session.user.id)actions.append(button('Withdraw',()=>resolve('withdrawn')));
    if(actions.children.length)n.append(actions);
   }
