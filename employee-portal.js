@@ -183,6 +183,7 @@ function resetEditor(message='',kind=''){
 }
 function clearStaff(message='',kind='',keepLoginOpen=true){
  lockDashboard();
+ el('hr-entry').hidden=true;
  activeUser=null;canPublish=false;staffProfile=null;profileSchemaReady=false;draftReady=false;drafts=[];draftListVersion++;busy=false;updateAccountProfile();
  accountBar.hidden=true;editor.hidden=true;toggle.hidden=true;showLogin(true);
  el('account-email').textContent='';el('account-role').textContent='Forecast reader';
@@ -331,6 +332,16 @@ async function checkEditor(userId,snapshot){
  editor.hidden=false;accountBar.hidden=false;el('account-role').textContent='Authorized employee';updateAccountProfile();
  updateControls();return true;
 }
+async function hiringAccess(snapshot){
+ let ok=false;
+ try{
+  const result=await client.rpc('hr_role');
+  ok=!result.error&&['Administrator','HR Manager'].includes(result.data);
+ }catch{}
+ if(snapshot!==version)return false;
+ el('hr-entry').hidden=!ok;
+ return ok;
+}
 async function openSession(session,snapshot){
  if(!session||snapshot!==version)return;
  try{
@@ -338,7 +349,8 @@ async function openSession(session,snapshot){
   if(snapshot!==version)return;
   if(error||!data?.user||data.user.id!==session.user.id||data.user.is_anonymous)throw error||new Error('Invalid session');
   activeUser=data.user;
-  const allowed=await checkEditor(activeUser.id,snapshot);
+  const [allowed,hiring]=await Promise.all([checkEditor(activeUser.id,snapshot),hiringAccess(snapshot)]);
+  if(snapshot===version&&!allowed&&hiring){location.replace('hr.html');return;}
   if(snapshot!==version)return;
   if(!allowed){pendingSessionUser=null;clearStaff('This account is not approved for employee access. Contact your MetLabs administrator.','error',true);loginButton.disabled=false;return;}
   loginForm.reset();loginButton.disabled=false;showLogin(false);
@@ -419,6 +431,7 @@ async function recheck(){
   if(user.error||user.data?.user?.id!==userId||user.data.user.is_anonymous)throw new Error('Session unavailable');
   const result=await client.from('metlabs_forecast_editors').select('user_id').eq('user_id',userId).maybeSingle();
   if(result.error||!result.data)throw new Error('Employee access unavailable');
+  await hiringAccess(snapshot);
  }catch(_){if(snapshot===version){version++;pendingSessionUser=null;clearStaff('Employee access has expired or could not be verified. Sign in again.','error',true);loginButton.disabled=false;}}
  finally{checking=false;}
 }

@@ -255,7 +255,12 @@
 .employee-page .ops-dashboard-links svg.bx-right-arrow-alt{margin-left:auto;width:17px}
 .employee-page .wk-add svg.bx{vertical-align:middle}
 </style>
-<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="dashboard.css?v=1"></head>
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="dashboard.css?v=1"><style>
+#hr-entry[hidden]{display:none!important}
+#hr-entry{display:flex;align-items:center;gap:12px;padding:13px 10px;border-radius:8px;color:#a5bfd8;text-decoration:none;font-size:14px;font-weight:650}
+#hr-entry:hover{background:#133459;color:white}
+#hr-entry svg{width:22px;height:22px;color:#54b4ff;fill:currentColor}
+</style></head>
 <body class="employee-page">
 <!-- Boxicons 2.1.4 by Aniket Suvarna, https://boxicons.com/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · SVGs combined into a sprite -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -331,6 +336,7 @@ window.metlabsIcon=function(name){
         <button type="button" data-tab="comms"><span aria-hidden="true"><svg class="bx bx-chat" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-chat"/></svg></span>Communications</button>
         <button type="button" data-tab="shifts"><span aria-hidden="true"><svg class="bx bx-calendar-week" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-calendar-week"/></svg></span>Shift scheduling</button>
         <button type="button" data-tab="staff"><span aria-hidden="true"><svg class="bx bx-group" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-group"/></svg></span>Staff administration</button>
+        <a id="hr-entry" hidden href="hr.html"><svg class="bx" aria-hidden="true" viewBox="0 0 24 24"><use href="#bx-group"/></svg>Hiring portal</a>
       </nav>
       <a class="back-public" href="forecast.html"><svg class="bx bx-link-external" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#bx-link-external"/></svg> View public forecast desk</a>
     </aside>
@@ -440,6 +446,6 @@ window.metlabsIcon=function(name){
   <script src="leaflet.min.js"></script>
   <script src="desk-weather.js?v=1"></script>
   <script src="dashboard.js?v=1"></script>
-  <script src="employee-portal.js?v=desk-1"></script>
+  <script src="employee-portal.js?v=hr2"></script>
 </body>
 </html>
