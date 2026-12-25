@@ -71,6 +71,7 @@ const stages = [
     Onboarding: "task",
     Employees: "group",
     "Time off": "calendar-week",
+    "Payroll Center": "wallet",
     "Policies & benefits": "news",
     Reports: "line-chart",
     Activity: "clipboard",
@@ -209,6 +210,7 @@ async function load() {
       apps = [];
       logs = [];
       resources = [];
+      ++payGeneration; payRuns=[]; payEntries=[]; payAudit=[];
       if (user) role = await get(db.rpc("hr_role"));
       if (!staff()) {
         render();
@@ -277,7 +279,7 @@ function render() {
         )
         .join(
           "",
-        )}</nav></aside><main>${head}<div class="split"><div><div class="eyebrow">Talent operations</div><h1>${page === "Overview" ? "Hiring overview" : page}</h1></div><div class="row">${role === "Administrator" ? btn("Manage HR access", "Access") : ""}${btn(icon("plus") + " Request position", "Request", "", "primary")}</div></div><div id="view"></div></main></div>`;
+        )}</nav></aside><main>${head}<div class="split"><div><div class="eyebrow">${page === "Payroll Center" ? "HR &amp; compensation" : "Talent operations"}</div><h1>${page === "Overview" ? "Hiring overview" : page}</h1></div><div class="row">${role === "Administrator" ? btn("Manage HR access", "Access") : ""}${page === "Payroll Center" ? "" : btn(icon("plus") + " Request position", "Request", "", "primary")}</div></div><div id="view"></div></main></div>`;
     view();
   } else {
     root.innerHTML =
@@ -593,6 +595,10 @@ function view() {
       (a, b) => new Date(a.meeting.time) - new Date(b.meeting.time),
     ),
     hires = byStage("Hired");
+  if (page === "Payroll Center") {
+    payrollView();
+    return;
+  }
   if (page === "Overview") {
     let stats = [
       [
@@ -896,6 +902,10 @@ async function submit(c, id, p = {}) {
   busy = true;
   try {
     let result;
+    if (c.startsWith("Pay")) {
+      await payrollSubmit(c,id,p);
+      return;
+    }
     if (c === "Grant") {
       if (confirm("Grant full hiring access to " + p.uid.trim() + "?"))
         await manageAccess("grant", p.uid.trim());
@@ -981,6 +991,7 @@ async function manageAccess(action_name = "list", person = null) {
   );
 }
 async function action(c, id) {
+  if (c.startsWith("Pay")) return payrollAction(c,id);
   if (c === "Shelf") {
     folder = id;
     searchFiles = fileCategory = "";
@@ -1017,6 +1028,7 @@ async function action(c, id) {
   }
   if (c === "page") {
     page = id;
+    if (page !== "Payroll Center") { ++payGeneration; payRuns=[]; payEntries=[]; payAudit=[]; }
     statusFilter = filter = jobFilter = "";
     return render();
   }
@@ -1130,6 +1142,7 @@ async function validateHR() {
     jobs = [];
     logs = [];
     resources = [];
+    ++payGeneration; payRuns=[]; payEntries=[]; payAudit=[]; paySelected="";
     location.reload();
   } finally {
     validating = false;
