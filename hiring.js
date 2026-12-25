@@ -141,7 +141,9 @@ function pop(title, content) {
 }
 function fail(e) {
   let msg = e.message || String(e);
-  if (msg.includes("duplicate key"))
+  if (e.code === "23505" && msg.includes("hr_folder_names"))
+    msg = "That folder name is already in use.";
+  else if (msg.includes("duplicate key"))
     msg = "An application or evaluation already exists.";
   if (modal.open) {
     modal.querySelector(".error").textContent = msg;
@@ -191,6 +193,7 @@ async function load() {
       db.auth.onAuthStateChange((event, session) => {
         if (user && user.id !== session?.user.id) {
           modal.close();
+          viewer.close();
           root.replaceChildren();
           location.reload();
         }
@@ -218,6 +221,15 @@ async function load() {
     logs = [];
     if (user && (mode === "candidate" || staff())) {
       resources = await read("resources");
+      try {
+        folders = (await read("folders")).sort((a, b) =>
+          a.name.localeCompare(b.name),
+        );
+        storageReady = true;
+      } catch {
+        folders = [];
+        storageReady = false;
+      }
       apps = await read("apps");
       logs = await read("history");
       if (mode === "candidate") {
@@ -318,27 +330,258 @@ function careers() {
   document.querySelectorAll(".filters>*").forEach((el) => (el.oninput = show));
   show();
 }
+
+let folders = [],
+  folder = "all",
+  searchFiles = "",
+  fileCategory = "",
+  sortFiles = "Newest",
+  storageReady = false;
+const typesOfFiles = {
+  pdf: "application/pdf",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  txt: "text/plain",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+const folderIcon =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v1H2zm0 6h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>';
+const fileExt = (r) =>
+    r.file_path ? r.file_path.split(".").pop().toLowerCase() : "txt",
+  folderName = (id) => folders.find((f) => f.id === id)?.name || "Unfiled";
+const fileSize = (n) =>
+  n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.ceil(n / 1024) + " KB";
+const fileItem = (id) => resources.find((r) => r.id === id);
+const folderOptions = (id) =>
+  `<label>Folder<select name="folder_id"><option value="">Unfiled</option>${folders.map((f) => `<option value="${f.id}" ${id === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>`;
+const categories = () => [
+  ...new Set([
+    "Policy",
+    "Benefits",
+    "Training",
+    "Manual",
+    "Form",
+    "University programs",
+    "Other",
+    ...resources.map((r) => r.category),
+  ]),
+];
 function library() {
+  if (
+    folder !== "all" &&
+    folder !== "none" &&
+    !folders.some((f) => f.id === folder)
+  )
+    folder = "all";
+  const count = (id) =>
+    resources.filter((r) => id === "all" || (r.folder_id || "none") === id)
+      .length;
+  const tabs = [
+    { id: "all", name: "All resources" },
+    { id: "none", name: "Unfiled" },
+    ...folders,
+  ];
+  return `<section id="files"><div class="split"><div><h2>Resource library</h2><small>${folders.length} folder${folders.length===1?'':'s'} · ${resources.length} resource${resources.length===1?'':'s'}</small></div>${staff() && storageReady ? `<div class="row">${btn(icon("plus") + " New folder", "Folder")}${btn(icon("plus") + " Add resource", "Resource", "", "primary")}</div>` : ""}</div>${!storageReady && staff() ? '<p class="error">Folders are unavailable. Check INSTALL-RESOURCES.sql and refresh.</p>' : ""}
+ <div class="shelves">${tabs.map((f) => btn(`${f.id === "all" ? icon("news") : folderIcon}<span>${esc(f.name)}</span><small>${count(f.id)}</small>`, "Shelf", f.id, folder === f.id ? "active" : "")).join("")}</div>
+ <div class="split"><h3>${esc(tabs.find((f) => f.id === folder).name)}</h3>${staff() && folders.some((f) => f.id === folder) ? `<div class="row">${btn("Rename", "Folder", folder)}${!count(folder) ? btn("Remove empty folder", "RemoveFolder", folder, "danger") : ""}</div>` : ""}</div>
+ <div class="row filters"><input id="fileSearch" type="search" aria-label="Search this folder" placeholder="Search titles, file names or notes" value="${esc(searchFiles)}"><select id="fileCategory" aria-label="Resource category"><option value="">All categories</option>${options(categories(), fileCategory)}</select><select id="fileSort" aria-label="Sort resources">${options(["Newest", "Oldest", "A–Z"], sortFiles)}</select></div>
+ <div id="fileRows">${fileRows()}</div></section>`;
+}
+function fileRows() {
+  let rows = resources.filter(
+    (r) =>
+      (folder === "all" || (r.folder_id || "none") === folder) &&
+      (!fileCategory || r.category === fileCategory) &&
+      [r.title, r.filename, r.body]
+        .join(" ")
+        .toLowerCase()
+        .includes(searchFiles.toLowerCase().trim()),
+  );
+  if (sortFiles === "Oldest") rows.reverse();
+  if (sortFiles === "A–Z") rows.sort((a, b) => a.title.localeCompare(b.title));
   return (
-    "<section><h2>Employee resources</h2>" +
-    (staff() && hasHiringRole() ? btn("Post resource", "Resource") : "") +
-    (resources
+    rows
       .map(
         (r) =>
-          '<div class="line">' +
-          tag(r.category) +
-          "<h3>" +
-          esc(r.title) +
-          "</h3><small>" +
-          when(r.created) +
-          '</small><p class="pre">' +
-          esc(r.body) +
-          "</p></div>",
+          `<article class="line docrow"><div class="docinfo"><span class="doctype">${esc(fileExt(r).toUpperCase())}</span><div><b>${esc(r.title)}</b><small>${esc(folderName(r.folder_id))} · ${esc(r.category)} · ${new Date(r.created).toLocaleDateString()}${r.bytes ? " · " + fileSize(r.bytes) : ""}</small>${staff() ? `<div>${tag(r.audience || "Employees", r.audience === "HR only" ? 3 : 1)}</div>` : ""}</div></div><div class="row">${!r.file_path || ["pdf", "png", "jpg", "jpeg", "webp", "txt"].includes(fileExt(r)) ? btn("View", "FileView", r.id) : btn("Details", "FileView", r.id)}${btn("Download", "FileDownload", r.id, "dl")}${staff() && storageReady ? btn("Edit / move", "Resource", r.id) : ""}</div></article>`,
       )
-      .join("") || empty("No resources posted yet.")) +
-    "</section>"
+      .join("") ||
+    empty(
+      searchFiles || fileCategory
+        ? "No matches. Try another search or category."
+        : "No resources here yet.",
+    )
   );
 }
+document.addEventListener("input", (e) => {
+  if (!["fileSearch", "fileCategory", "fileSort"].includes(e.target.id)) return;
+  searchFiles = $("#fileSearch").value;
+  fileCategory = $("#fileCategory").value;
+  sortFiles = $("#fileSort").value;
+  $("#fileRows").innerHTML = fileRows();
+});
+function fileForm(c, id) {
+  const existing = fileItem(id);
+  if (c === "Folder") {
+    pop(
+      id ? "Rename folder" : "New folder",
+      form(
+        c,
+        id,
+        field(
+          "name",
+          "Folder name",
+          "text",
+          true,
+          id ? folderName(id) : "",
+        ).replace('maxlength="300"', 'maxlength="80"'),
+        id ? "Rename" : "Create folder",
+      ),
+    );
+    return;
+  }
+  pop(
+    existing ? "Edit or move resource" : "Add resource",
+    form(
+      c,
+      id,
+      field("title", "Title", "text", true, existing?.title) +
+        field("category", "Category", categories(), true, existing?.category) +
+        folderOptions(existing ? existing.folder_id : folder) +
+        field(
+          "audience",
+          "Who can view this?",
+          ["HR only", "Employees"],
+          true,
+          existing?.audience,
+        ) +
+        `<small class="wide">Employees includes all hires with onboarding access. Folder names are visible when a resource is shared.</small>` +
+        (existing
+          ? `<small>${esc(existing.filename || "Text post")}</small>`
+          : `<label class="wide">File · up to 20 MB<input type="file" name="attachment" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp,.docx,.pptx,.xlsx"></label><small class="wide">PDFs, text and images support browser viewing. Office documents are download only.</small>`) +
+        field("body", "Notes or text post", "area", false, existing?.body),
+      "Save resource",
+    ),
+  );
+}
+async function saveFile(c, id, p) {
+  if (!staff() || !storageReady)
+    throw Error("HR access and resource setup required.");
+  if (c === "Folder") {
+    const name = p.name.trim();
+    if (!name) throw Error("Enter a folder name.");
+    const q = db.from("hr_folders");
+    const data = await get(
+      (id ? q.update({ name }).eq("id", id) : q.insert({ name }))
+        .select("id")
+        .single(),
+    );
+    folder = data.id;
+  } else {
+    const { attachment, ...item } = p;
+    item.title = item.title.trim();
+    item.folder_id = item.folder_id || null;
+    if (
+      !item.title ||
+      (!item.body.trim() && !attachment?.size && !fileItem(id)?.file_path)
+    )
+      throw Error("Provide a title and either a file or text.");
+    if (id)
+      await get(
+        db.from("hr_resources").update(item).eq("id", id).select("id").single(),
+      );
+    else {
+      if (attachment?.size) {
+        const ext = attachment.name.split(".").pop().toLowerCase();
+        if (!Object.hasOwn(typesOfFiles, ext) || attachment.size > 20971520)
+          throw Error("Choose a supported file up to 20 MB.");
+        item.file_path = user.id + "/" + crypto.randomUUID() + "." + ext;
+        item.filename = attachment.name;
+        item.bytes = attachment.size;
+        await get(
+          db.storage
+            .from("metlabs-resources")
+            .upload(item.file_path, attachment, {
+              contentType: typesOfFiles[ext],
+              upsert: false,
+            }),
+        );
+      }
+      await get(db.from("hr_resources").insert({ ...item, author: user.id }));
+    }
+    folder = item.folder_id || "none";
+  }
+  searchFiles = fileCategory = "";
+  modal.close();
+  await load();
+  toast("Saved");
+}
+const viewer = document.createElement("dialog");
+viewer.id = "fileViewer";
+document.body.append(viewer);
+let previewURL = "",
+  generation = 0;
+viewer.addEventListener("close", () => {
+  generation++;
+  if (previewURL) URL.revokeObjectURL(previewURL);
+  previewURL = "";
+  viewer.replaceChildren();
+});
+async function fileOpen(r, view) {
+  const ext = fileExt(r),
+    name = r.filename || r.title + ".txt",
+    preview = ["txt", "png", "jpg", "jpeg", "webp", "pdf"].includes(ext);
+  const ticket = view ? ++generation : generation;
+  if (view) {
+    viewer.innerHTML = `<div class="split"><h2>${esc(r.title)}</h2><button type="button" id="closeViewer">Close</button></div><div class="split"><small>${esc(name)}</small>${btn("Download", "FileDownload", r.id, "dl")}</div><p class="pre">${esc(r.body)}</p><div id="fileContent"></div>`;
+    $("#closeViewer").onclick = () => viewer.close();
+    viewer.showModal();
+    if (!r.file_path) return;
+    $("#fileContent").textContent = preview
+      ? "Opening file…"
+      : "Download this document to open it in its Office application.";
+    if (!preview) return;
+  }
+  try {
+    const data = r.file_path
+      ? await get(db.storage.from("metlabs-resources").download(r.file_path))
+      : new Blob([r.body], { type: "text/plain" });
+    if (view && (!viewer.open || ticket !== generation)) return;
+    if (!view) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(data);
+      a.download = name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      return;
+    }
+    const dest = $("#fileContent");
+    if (ext === "txt") {
+      dest.textContent = await data.text();
+      dest.className = "pre";
+      return;
+    }
+    previewURL = URL.createObjectURL(
+      new Blob([data], { type: typesOfFiles[ext] }),
+    );
+    const el = document.createElement(ext === "pdf" ? "iframe" : "img");
+    el.src = previewURL;
+    el.title = el.alt = r.title;
+    dest.replaceChildren(el);
+  } catch (e) {
+    if (viewer.open)
+      $("#fileContent").textContent =
+        "Unable to retrieve this file. Refresh and verify your access.";
+    else throw e;
+  }
+}
+
 function row(a) {
   return `<div class="line split"><div class="row">${initials(a)}<div><b>${esc(a.profile.name)}</b><small>${esc(job(a.job)?.title)} ${a.stage === "Interview" && a.meeting ? " · " + when(a.meeting.time) : ""}</small></div></div><div class="row">${tag(a.stage, stages.indexOf(a.stage))}${btn("View", "detail", a.id)}</div></div>`;
 }
@@ -567,18 +810,7 @@ function openForm(c, id) {
     f = field,
     html = "",
     label = c;
-  if (c === "Resource") {
-    html =
-      f("category", "Category", [
-        "Policy",
-        "Benefits",
-        "Training",
-        "University programs",
-      ]) +
-      f("title", "Title") +
-      f("body", "Text shared with all hires and HR staff", "area");
-    label = "Post resource";
-  } else if (c === "Request") {
+  if (c === "Request") {
     html =
       f("title", "Position title") +
       f("department", "Department", departments) +
@@ -669,10 +901,11 @@ async function submit(c, id, p = {}) {
         await manageAccess("grant", p.uid.trim());
       return;
     }
-    if (c === "Resource") {
-      let item = { ...p, author: user.id };
-      await get(db.from("hr_resources").insert(item));
-    } else if (c === "Login" || c === "Signup") {
+    if (c === "Folder" || c === "Resource") {
+      await saveFile(c, id, p);
+      return;
+    }
+    if (c === "Login" || c === "Signup") {
       let auth =
         c === "Login"
           ? await get(db.auth.signInWithPassword(p))
@@ -748,6 +981,28 @@ async function manageAccess(action_name = "list", person = null) {
   );
 }
 async function action(c, id) {
+  if (c === "Shelf") {
+    folder = id;
+    searchFiles = fileCategory = "";
+    $("#files").outerHTML = library();
+    return;
+  }
+  if (c === "FileView" || c === "FileDownload")
+    return fileOpen(fileItem(id), c === "FileView");
+  if (c === "Folder" || c === "Resource") {
+    if (staff()) fileForm(c, id);
+    return;
+  }
+  if (c === "RemoveFolder") {
+    if (staff() && confirm("Remove this empty folder?")) {
+      await get(
+        db.from("hr_folders").delete().eq("id", id).select("id").single(),
+      );
+      folder = "all";
+      await load();
+    }
+    return;
+  }
   if (c === "Access") return manageAccess();
   if (c === "Revoke") {
     if (confirm("Remove this HR Manager assignment?"))
@@ -868,6 +1123,7 @@ async function validateHR() {
   } catch {
     modal.close();
     modal.replaceChildren();
+    viewer.close();
     root.replaceChildren();
     role = null;
     apps = [];
